@@ -117,7 +117,7 @@ featured: false                     # 可选。true 的条目优先出现在首�
 
 ### 登录方式（当前：GitHub 访问令牌）
 
-1. 打开 <https://lohejaht.github.io/spn-archive/admin/>。首次加载会从 CDN 获取 Sveltia 界面脚本；如果 CDN 不可达会自动改用站内 `admin/vendor/` 的自托管副本。界面加载完成前会显示 SPN 载入提示，不会出现任何公开页面的登录框。
+1. 打开 <https://lohejaht.github.io/spn-archive/admin/>。首次加载会从 CDN 获取 Sveltia 界面脚本及固定版本的图标字体；如果 CDN 不可达会自动改用站内 `admin/vendor/` 的自托管副本。界面加载完成前会显示 SPN 载入提示，不会出现任何公开页面的登录框。
 2. 点击 **「使用访问令牌登录」**。
 3. 把 GitHub 的访问令牌粘贴到「个人访问令牌」输入框，点击「登录」。令牌只保存于当前浏览器的本地存储，不会进入仓库或站点文件。
 
@@ -194,4 +194,4 @@ GitHub Pages 上 `/admin` 与 `/admin/` 都能到达面板：`public/admin.html`
 
 ## 许可与内容
 
-SPN 是个人虚构设定企划的档案终端。它借用 SCP 基金会及其衍生社区在档案排版与克制语气上的表达方式，但与 SCP 基金会没有隶属关系，也不自称官方版本；所有条目、人物与规则均为个人创作或整理，不指向任何现实机构、人物或事件。Sveltia CMS 及其随附资源遵循其自身的开源许可（见 `public/admin/vendor/LICENSE.sveltia-cms.txt` 等）。示例档案与配图来自用户提供的个人设定文档与图片。
+SPN 是个人虚构设定企划的档案终端。它借用 SCP 基金会及其衍生社区在档案排版与克制语气上的表达方式，但与 SCP 基金会没有隶属关系，也不自称官方版本；所有条目、人物与规则均为个人创作或整理，不指向任何现实机构、人物或事件。Sveltia CMS 及其随附资源遵循其自身的开源许可（见 `public/admin/vendor/LICENSE.sveltia-cms.txt` 等）；管理界面使用的 Fontsource 字体（Source Sans 3、Noto Mono、Material Symbols Outlined）遵循其各自的开放字体许可。示例档案与配图来自用户提供的个人设定文档与图片。

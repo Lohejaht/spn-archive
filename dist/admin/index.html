@@ -163,7 +163,10 @@
   <style id="spn-admin-ui">
     /* Local copies keep Sveltia's interface usable on networks where the
        upstream font CDN is unavailable. Unique family names also avoid a
-       failed remote @font-face taking precedence over the local files. */
+       failed remote @font-face taking precedence over the local files.
+       The icon font is large enough to be throttled by Pages in some
+       networks, so try the same pinned font package over unpkg first and
+       keep the verified local copy as the offline/self-hosted fallback. */
     @font-face {
       font-family: "SPN Admin Sans";
       font-style: normal;
@@ -190,7 +193,8 @@
       font-style: normal;
       font-display: block;
       font-weight: 400;
-      src: url("./vendor/fonts/material-symbols-outlined-latin-wght-normal.woff2") format("woff2");
+      src: url("https://unpkg.com/@fontsource-variable/material-symbols-outlined@5.2.8/files/material-symbols-outlined-latin-wght-normal.woff2") format("woff2"),
+           url("./vendor/fonts/material-symbols-outlined-latin-wght-normal.woff2") format("woff2");
     }
     :root, .app-shell {
       --sui-font-family-body: "SPN Admin Sans", system-ui, "Microsoft YaHei", sans-serif !important;
