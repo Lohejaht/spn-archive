@@ -14,4 +14,14 @@ order: 100
 featured: false
 ---
 
-这是通过 SPN 档案终端的 Sveltia CMS 表单创建的验收档案。&#10;&#10;它用于确认保存会提交到 GitHub 仓库，并触发 GitHub Actions 重新构建静态站点。&#10;&#10;本条目仅用于验证管理面板的写入链路。
+这是通过 SPN 档案终端的 Sveltia CMS 表单创建的验收档案。
+
+## 写入链路
+
+保存后，Sveltia CMS 将条目提交到 GitHub 仓库，GitHub Actions 随后重新构建并发布静态站点。
+
+- 编号：SPN-ADM-001
+- 分类：站务档案
+- 状态：已归档
+
+本条目仅用于验证管理面板的写入链路。
