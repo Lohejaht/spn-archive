@@ -160,13 +160,53 @@
       line-height: 1.8;
     }
   </style>
+  <style id="spn-admin-ui">
+    /* Local copies keep Sveltia's interface usable on networks where the
+       upstream font CDN is unavailable. Unique family names also avoid a
+       failed remote @font-face taking precedence over the local files. */
+    @font-face {
+      font-family: "SPN Admin Sans";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 200 900;
+      src: url("./vendor/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SPN Admin Sans";
+      font-style: italic;
+      font-display: swap;
+      font-weight: 200 900;
+      src: url("./vendor/fonts/source-sans-3-latin-wght-italic.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SPN Admin Mono";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400;
+      src: url("./vendor/fonts/noto-mono-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SPN Admin Icons";
+      font-style: normal;
+      font-display: block;
+      font-weight: 400;
+      src: url("./vendor/fonts/material-symbols-outlined-latin-wght-normal.woff2") format("woff2");
+    }
+    :root, .app-shell {
+      --sui-font-family-body: "SPN Admin Sans", system-ui, "Microsoft YaHei", sans-serif !important;
+      --sui-font-family-monospace: "SPN Admin Mono", ui-monospace, Consolas, monospace !important;
+      --sui-control-font-family: var(--sui-font-family-body) !important;
+      --sui-textbox-font-family: var(--sui-font-family-body) !important;
+    }
+    .material-symbols-outlined { font-family: "SPN Admin Icons" !important; }
+  </style>
 </head>
 <body>
   <div id="cms-loading" role="status" aria-live="polite">
     <div class="loader-mark" aria-hidden="true">SPN</div>
     <div class="loader-line" aria-hidden="true"></div>
     <p>正在载入档案管理面板…</p>
-    <p class="loader-note">首次载入需要从本地脚本启动 Sveltia CMS。</p>
+    <p class="loader-note">首次载入需要获取 Sveltia CMS 的界面脚本。</p>
   </div>
 
   <main class="offline-shell" id="offline-preview">
@@ -212,13 +252,82 @@
         return;
       }
 
-      var script = document.createElement('script');
-      script.src = './vendor/sveltia-cms.js';
-      script.onerror = function () {
-        if (!loading) return;
-        loading.querySelector('p').textContent = '管理面板脚本载入失败。请检查部署产物中的 admin/vendor/sveltia-cms.js。';
-      };
-      document.body.appendChild(script);
+      // The UI bundle is fetched from a pinned CDN first, because a cold GitHub
+      // Pages transfer is noticeably slow from some networks. The complete
+      // matching bundle (including lazy chunks) is also in ./vendor as a
+      // self-hosted fallback. Only the CMS script uses the CDN; the site and
+      // all archive content remain same-origin static files.
+      function loadCmsScript(src, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          var finished = false;
+          var timer = 0;
+
+          function settle(error) {
+            if (finished) return;
+            finished = true;
+            window.clearTimeout(timer);
+            script.onload = script.onerror = null;
+            if (error) {
+              script.remove();
+              reject(error);
+            } else {
+              resolve();
+            }
+          }
+
+          script.src = src;
+          script.async = true;
+          script.onload = function () { settle(); };
+          script.onerror = function () { settle(new Error('script error')); };
+          if (timeoutMs) {
+            timer = window.setTimeout(function () { settle(new Error('timeout')); }, timeoutMs);
+          }
+          document.body.appendChild(script);
+        });
+      }
+
+      var localSrc = './vendor/sveltia-cms.js';
+      var cdnSrc = 'https://unpkg.com/@sveltia/cms@5.26.0/dist/sveltia-cms.js';
+      var isLocalPreview = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+
+      function cdnReachable(url) {
+        return new Promise(function (resolve) {
+          var abort = new AbortController();
+          var timer = window.setTimeout(function () { abort.abort(); resolve(false); }, 5000);
+          window.fetch(url, { method: 'HEAD', mode: 'cors', cache: 'no-store', signal: abort.signal })
+            .then(function (response) { window.clearTimeout(timer); resolve(response.ok); })
+            .catch(function () { window.clearTimeout(timer); resolve(false); });
+        });
+      }
+
+      (async function () {
+        var note = loading && loading.querySelector('.loader-note');
+        var useLocal = isLocalPreview || window.location.search.indexOf('local=1') !== -1;
+
+        // Probe the CDN without executing anything before choosing exactly one
+        // source. This prevents a slow CDN response and the fallback bundle
+        // from both booting Sveltia in the same page.
+        if (!useLocal) {
+          if (note) note.textContent = '正在连接界面资源，首次载入可能需要数秒。';
+          useLocal = !(await cdnReachable(cdnSrc));
+        }
+
+        try {
+          await loadCmsScript(useLocal ? localSrc : cdnSrc, 0);
+        } catch (error) {
+          if (!useLocal) {
+            if (note) note.textContent = '正在切换到本地界面脚本…';
+            try {
+              await loadCmsScript(localSrc, 0);
+              return;
+            } catch (fallbackError) { /* Report one useful error below. */ }
+          }
+          if (loading) {
+            loading.querySelector('p').textContent = '管理面板脚本载入失败。请检查网络，或刷新后重试。';
+          }
+        }
+      })();
 
       window.setTimeout(function () {
         if (document.querySelector('.app-shell') || root.classList.contains('is-offline')) return;
@@ -226,7 +335,7 @@
         if (note) {
           note.textContent = '载入时间较长。请检查网络连接，或查看浏览器控制台中的配置错误。';
         }
-      }, 12000);
+      }, 20000);
     })();
   </script>
 </body>
