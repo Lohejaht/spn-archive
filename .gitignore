@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.playwright/
+test-results/
+*.log
+*.local
+.env
+.env.*
+!.env.example
+# 已构建的 dist/ 继续保留在仓库中，便于未安装 Node 的机器直接双击预览。
