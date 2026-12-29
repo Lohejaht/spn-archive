@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { loadArchives, loadSiteConfig } from '../scripts/lib/content.mjs';
 
 // 可选的真实浏览器冒烟测试：验证“双击预览”产物在桌面与手机宽度下的关键页面，
 // 以及本地 /admin 的 Sveltia 壳是否能加载。不会写入 GitHub，不需要访问令牌。
@@ -72,46 +72,50 @@ async function assertNoHorizontalOverflow(page, label) {
 
 async function smokeDesktop(context) {
   const page = await context.newPage();
+  const config = await loadSiteConfig(ROOT);
+  const archives = await loadArchives(ROOT, config);
   const home = await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   assert.equal(home.status(), 200);
   assert.match(await page.title(), /SPN/);
   const homepage = await page.locator('body').innerText();
   assert.ok(homepage.includes('收存不该被遗忘的记录。'));
-  assert.ok(homepage.includes('档案条目'));
+  for (const heading of ['档案公告板', '检索档案', '超凡之路', '个人记录，仅限自用。']) {
+    assert.ok(homepage.includes(heading), `首页缺少栏目：${heading}`);
+  }
   assert.ok(!/GitHub 登录|登录后查看|sign in with/i.test(homepage), '访客首页不应出现登录提示');
+  assert.equal(await page.locator('#hd-ledger .hd-record').count(), archives.length);
 
-  const config = JSON.parse(await readFile(path.join(ROOT, 'site.config.json'), 'utf8'));
-  const files = (await readdir(path.join(ROOT, 'content'))).filter((name) => name.endsWith('.md'));
   const index = await page.goto(`${BASE}/archives/`, { waitUntil: 'networkidle' });
   assert.equal(index.status(), 200);
   assert.ok(await page.locator('#archive-search').isVisible());
   const listing = await page.locator('body').innerText();
-  for (const file of files) {
-    const code = (await readFile(path.join(ROOT, 'content', file), 'utf8')).match(/^code:\s*["']?([^\n"']+)/m)?.[1];
-    assert.ok(code && listing.includes(code), `档案索引缺少 ${file} 的编号`);
+  for (const archive of archives) {
+    assert.ok(listing.includes(archive.code), `档案索引缺少 ${archive.slug} 的编号`);
   }
-  assert.ok(files.includes('spn-adm-001.md'), '缺少由 /admin 创建的验收档案');
 
-  const article = await page.goto(`${BASE}/archives/goc-1079-5-jiangye.html`, { waitUntil: 'networkidle' });
-  assert.equal(article.status(), 200);
-  const body = await page.locator('body').innerText();
-  assert.ok(body.includes('湛蓝告死者 · 江夜'));
-  assert.ok(body.includes('职权体系'));
-  assert.ok(body.includes('S 级权限'));
-  const image = page.locator('main img, .article-hero img, .archive-hero img').first();
-  if (await image.count()) {
-    await image.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => [...document.images].some((el) => el.complete && el.naturalWidth > 0));
+  // 档案会由管理员增删改，E2E 取当前数据中的一篇来检查阅读页模板。
+  const sample = archives.find((archive) => archive.image) ?? archives[0];
+  if (sample) {
+    const article = await page.goto(`${BASE}/archives/${sample.slug}.html`, { waitUntil: 'networkidle' });
+    assert.equal(article.status(), 200);
+    const body = await page.locator('body').innerText();
+    assert.ok(body.includes(sample.title));
+    if (sample.classification) assert.ok(body.includes(sample.classification));
+    const image = page.locator('main img, .article-hero img, .archive-hero img').first();
+    if (await image.count()) {
+      await image.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.images].some((el) => el.complete && el.naturalWidth > 0));
+    }
+    const articleTitle = await page.title();
+    assert.ok(articleTitle.includes(config.name), `档案页标题异常：${articleTitle}`);
   }
-  const articleTitle = await page.title();
-  assert.ok(articleTitle.includes('湛蓝告死者') && articleTitle.includes(config.name), `档案页标题异常：${articleTitle}`);
   const about = await page.goto(`${BASE}/about.html`, { waitUntil: 'networkidle' });
   assert.equal(about.status(), 200);
   assert.ok((await page.locator('body').innerText()).includes('阅览说明'));
   await page.close();
 }
 
-async function smokeMobile(browser) {
+async function smokeMobile(browser, sampleSlug) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -122,8 +126,8 @@ async function smokeMobile(browser) {
   for (const [route, label] of [
     ['/', '移动端首页'],
     ['/archives/', '移动端档案索引'],
-    ['/archives/goc-1079-5-jiangye.html', '移动端档案页'],
     ['/about.html', '移动端说明页'],
+    ...(sampleSlug ? [[`/archives/${sampleSlug}.html`, '移动端档案页']] : []),
   ]) {
     const response = await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200, route);
@@ -150,7 +154,10 @@ try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'zh-CN' });
   await smokeDesktop(desktop);
   await desktop.close();
-  await smokeMobile(browser);
+  const site = await loadSiteConfig(ROOT);
+  const archives = await loadArchives(ROOT, site);
+  const sample = archives.find((archive) => archive.image) ?? archives[0];
+  await smokeMobile(browser, sample?.slug);
   await smokeAdmin(browser);
   console.log('E2E 通过：访客首页/索引/示例档案/说明页、移动端无横向溢出、/admin Sveltia 壳加载正常。');
 } finally {

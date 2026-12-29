@@ -66,7 +66,7 @@ collections:
         label: 摘要（可选）
         widget: text
         required: false
-        hint: 显示在首页、档案索引与档案页标题下方，建议 1–2 句。
+        hint: 显示在档案索引与档案页标题下方，建议 1–2 句。
       - name: alert
         label: 异常警示（可选）
         widget: string
@@ -103,11 +103,11 @@ collections:
         required: false
         hint: 数值越小越靠前；相同值按编号排序。
       - name: featured
-        label: 在首页展示
+        label: 旧版精选标记（可选）
         widget: boolean
         default: false
         required: false
-        hint: 首页最多显示前六条勾选的档案。
+        hint: 仅为兼容旧档案保留。新版首页不再使用精选标记；全部档案可在「检索档案」查看，并用“排序值”调整排列。
       - name: body
         label: 正文（Markdown）
         widget: markdown

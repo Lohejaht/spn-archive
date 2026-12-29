@@ -279,6 +279,12 @@ export function homePage({ config, archives }) {
     .join('');
   const rows = archives.map(homeRecord).join('');
   const emptyLinks = `<a href="admin/">/admin</a>`;
+  const guideSourceLink = (slug, label) => {
+    if (archives.some((archive) => archive.slug === slug)) {
+      return `<a class="hd-route__link" href="archives/${slug}.html">${escapeHtml(label)}<span aria-hidden="true">↗</span></a>`;
+    }
+    return `<span class="hd-route__link hd-route__link--missing" title="关联档案已移除或暂未收录">${escapeHtml(label)}<span aria-hidden="true">—</span></span>`;
+  };
   const archiveBulletinText =
     total > 0
       ? `本轮共收录 ${total} 份公开卷宗、${usedCategories.length} 个分类；最近校订日期为 ${updatedLabel}。`
@@ -487,7 +493,7 @@ export function homePage({ config, archives }) {
               </dl>
               <footer class="hd-route__source">
                 <span class="hd-route__source-label mono">入门必读</span>
-                <a class="hd-route__link" href="archives/spn-rule-01-world.html">SPN-R-01 · 世界观总纲<span aria-hidden="true">↗</span></a>
+                ${guideSourceLink('spn-rule-01-world', 'SPN-R-01 · 世界观总纲')}
               </footer>
             </article>
           </li>
@@ -511,7 +517,7 @@ export function homePage({ config, archives }) {
               </div>
               <footer class="hd-route__source">
                 <span class="hd-route__source-label mono">案例卷宗</span>
-                <a class="hd-route__link" href="archives/goc-1079-5-jiangye.html">GOC-1079-5 · 湛蓝告死者<span aria-hidden="true">↗</span></a>
+                ${guideSourceLink('goc-1079-5-jiangye', 'GOC-1079-5 · 湛蓝告死者')}
               </footer>
             </article>
           </li>
@@ -540,7 +546,7 @@ export function homePage({ config, archives }) {
               </dl>
               <footer class="hd-route__source">
                 <span class="hd-route__source-label mono">规则原文</span>
-                <a class="hd-route__link" href="archives/spn-rule-02-pantheon.html">SPN-R-02 · 神谱、神位与上古律法<span aria-hidden="true">↗</span></a>
+                ${guideSourceLink('spn-rule-02-pantheon', 'SPN-R-02 · 神谱、神位与上古律法')}
               </footer>
             </article>
           </li>

@@ -13,6 +13,7 @@ import {
 } from '../scripts/lib/content.mjs';
 import { renderMarkdown } from '../scripts/lib/render.mjs';
 import { buildCmsConfig, buildSite, DEFAULT_ROOT } from '../scripts/build.mjs';
+import { homePage } from '../scripts/templates.mjs';
 
 const PROJECT = DEFAULT_ROOT;
 const PUBLIC_DIR = path.join(PROJECT, 'public');
@@ -40,18 +41,32 @@ test('content directory is the single source of truth for all archive pages', as
   const archives = await loadArchives(PROJECT, config);
   const files = (await readdir(path.join(PROJECT, 'content'))).filter((name) => name.endsWith('.md'));
 
+  // 档案会由管理员在 Sveltia CMS 中正常增删改，因此这里只验证派生不变量，
+  // 不固定条目数量、首条档案或具体字段值。
   assert.equal(archives.length, files.length);
-  assert.ok(archives.length >= 12, '示例档案数量应足够撑起一个可浏览的档案库');
   assert.equal(new Set(archives.map((archive) => archive.code)).size, archives.length);
   assert.equal(new Set(archives.map((archive) => archive.slug)).size, archives.length);
-  assert.equal(archives[0].slug, 'goc-12-7-yeyoushen');
+  for (let index = 1; index < archives.length; index += 1) {
+    const previous = archives[index - 1];
+    const current = archives[index];
+    const comparison =
+      previous.order - current.order ||
+      previous.code.localeCompare(current.code, 'en', { numeric: true });
+    assert.ok(comparison < 0, `档案应按排序值与编号升序排列：${previous.slug} → ${current.slug}`);
+  }
+});
 
-  const jiangye = archives.find((archive) => archive.code === 'GOC-1079-5');
-  assert.ok(jiangye);
-  assert.equal(jiangye.image, 'uploads/jiangye.webp');
-  assert.equal(jiangye.classification, 'S 级权限');
-  assert.match(jiangye.body, /## 职权体系/);
-  assert.equal(archives.filter((archive) => archive.featured).length, 6);
+test('homepage keeps guide cards readable when a cited archive is removed in CMS', async () => {
+  const config = await loadSiteConfig(PROJECT);
+  const archives = await loadArchives(PROJECT, config);
+  const guideSlugs = ['spn-rule-01-world', 'goc-1079-5-jiangye', 'spn-rule-02-pantheon'];
+  const withoutCitedArchives = archives.filter((archive) => !guideSlugs.includes(archive.slug));
+  const home = homePage({ config, archives: withoutCitedArchives });
+
+  assert.equal((home.match(/hd-route__link--missing/g) ?? []).length, 3);
+  for (const slug of guideSlugs) {
+    assert.ok(!home.includes(`href="archives/${slug}.html"`), `已删除的关联档案不应保留死链：${slug}`);
+  }
 });
 
 test('frontmatter validation rejects missing, unknown and unsafe metadata', async () => {
@@ -124,6 +139,13 @@ test('Markdown renderer escapes raw HTML, blocks javascript links and wraps tabl
   assert.ok(html.html.includes('class="table-hint"'));
   assert.equal(html.headings.length, 1);
   assert.equal(html.headings[0].id, '标题');
+
+  const removedArchiveLink = renderMarkdown('[已移除的卷宗](archives/removed.md)', {
+    rewriteLink: () => null,
+  }).html;
+  assert.ok(removedArchiveLink.includes('<span class="archive-link--missing"'));
+  assert.ok(removedArchiveLink.includes('已移除的卷宗'));
+  assert.ok(!removedArchiveLink.includes('href='));
 });
 
 test('Markdown heading IDs stay unique', () => {
@@ -150,16 +172,32 @@ test('full static build produces linked, image-complete pages and a valid CMS co
     assert.ok(await exists(path.join(outDir, 'admin', 'vendor', 'sveltia-cms.js')));
     assert.ok(await exists(path.join(outDir, 'admin', 'config.yml')));
     assert.ok(await exists(path.join(outDir, '.nojekyll')));
-    assert.ok(await exists(path.join(outDir, 'uploads', 'jiangye.webp')));
-    assert.ok(await exists(path.join(outDir, 'uploads', 'wendigo.webp')));
+    for (const entry of await readdir(path.join(PUBLIC_DIR, 'uploads'), { withFileTypes: true })) {
+      if (entry.isFile()) {
+        assert.ok(await exists(path.join(outDir, 'uploads', entry.name)), `静态附件未复制：${entry.name}`);
+      }
+    }
 
     const home = await readFile(path.join(outDir, 'index.html'), 'utf8');
     assert.ok(home.includes('SPN'));
     assert.ok(home.includes('收存不该被遗忘的记录。'));
-    assert.ok(home.includes('档案条目'));
+    for (const heading of ['档案公告板', '检索档案', '超凡之路', '个人记录，仅限自用。']) {
+      assert.ok(home.includes(heading), `首页缺少栏目：${heading}`);
+    }
     assert.ok(!/sign in with|使用 GitHub 登录|登录后查看|管理员登录/i.test(home));
-    for (const archive of archives.filter((item) => item.featured)) {
-      assert.ok(home.includes(archive.code), `首页应展示 ${archive.code}`);
+    assert.equal(
+      (home.match(/<li class="hd-record"/g) ?? []).length,
+      archives.length,
+      '首页检索区应逐条列出当前全部公开档案',
+    );
+    for (const archive of archives) {
+      assert.ok(
+        home.includes(`href="archives/${archive.slug}.html"`),
+        `首页应链接到档案 ${archive.slug}`,
+      );
+    }
+    if (archives.length === 0) {
+      assert.ok(home.includes('暂无档案，请通过'));
     }
 
     const index = await readFile(path.join(outDir, 'archives', 'index.html'), 'utf8');
@@ -173,25 +211,19 @@ test('full static build produces linked, image-complete pages and a valid CMS co
       assert.ok(await exists(path.join(outDir, 'archives', `${archive.slug}.html`)));
     }
 
-    const article = await readFile(
-      path.join(outDir, 'archives', 'goc-1079-5-jiangye.html'),
-      'utf8',
-    );
-    assert.ok(article.includes('第一职权 · 幻影'));
-    assert.ok(article.includes('祭我'));
-    assert.ok(article.includes('href="../archives/goc-12-7-yeyoushen.html"'));
-    assert.ok(article.includes('src="../uploads/jiangye.webp"'));
-    assert.ok(article.includes('档案等级'));
-    assert.ok(article.includes('S 级权限'));
-    assert.ok(article.includes('class="toc"'));
-    assert.ok(!article.includes('href="goc-12-7-yeyoushen.md"'));
-
-    const alertPage = await readFile(
-      path.join(outDir, 'archives', 'ex-14-4-yangsuihan.html'),
-      'utf8',
-    );
-    assert.ok(alertPage.includes('class="alert-mark"'));
-    assert.ok(alertPage.includes('src="../uploads/wendigo.webp"'));
+    // 档案正文可由 CMS 编辑。这里检查模板结构与条件渲染，不绑定某一篇的文案。
+    for (const archive of archives) {
+      const article = await readFile(
+        path.join(outDir, 'archives', `${archive.slug}.html`),
+        'utf8',
+      );
+      assert.ok(article.includes('class="page record-page"'));
+      assert.ok(article.includes('class="record-title"'));
+      assert.ok(!article.includes(`href="${archive.slug}.md"`), '页面不应暴露 Markdown 源链接');
+      if (archive.alert) {
+        assert.ok(article.includes('class="alert-mark"'), `异常警示未渲染：${archive.slug}`);
+      }
+    }
 
     const css = await readFile(path.join(outDir, 'assets', 'css', 'site.css'), 'utf8');
     assert.ok(!/gradient\s*\(/i.test(css), '视觉规范要求不使用渐变');
@@ -265,7 +297,12 @@ test('full static build produces linked, image-complete pages and a valid CMS co
     const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     assert.equal(sitemapUrls.length, archives.length + 3);
     assert.ok(sitemapUrls.every((url) => url.startsWith(config.siteUrl)));
-    assert.ok(sitemapUrls.some((url) => url.endsWith('archives/goc-1079-5-jiangye.html')));
+    for (const archive of archives) {
+      assert.ok(
+        sitemapUrls.some((url) => url.endsWith(`archives/${archive.slug}.html`)),
+        `站点地图缺少 ${archive.slug}`,
+      );
+    }
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }

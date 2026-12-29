@@ -87,6 +87,16 @@ function createRenderer() {
     let href = original;
     if (env.rewriteLink) {
       const rewritten = env.rewriteLink(original);
+      if (rewritten === null) {
+        // A CMS deletion can leave references to an archive that no longer
+        // exists. Keep the label readable without emitting a dead link.
+        token.attrs = (token.attrs ?? []).filter(([name]) => name !== 'href');
+        token.tag = 'span';
+        token.attrSet('class', 'archive-link--missing');
+        token.attrSet('title', '关联档案已移除或暂未收录');
+        token.meta = { ...(token.meta ?? {}), missingArchive: true };
+        return self.renderToken(tokens, index, options);
+      }
       if (rewritten) {
         href = rewritten;
         token.attrSet('href', rewritten);
@@ -97,6 +107,16 @@ function createRenderer() {
       token.attrSet('rel', 'noopener noreferrer');
     }
     return self.renderToken(tokens, index, options);
+  };
+
+  const defaultLinkClose =
+    md.renderer.rules.link_close ??
+    ((tokens, index, options, _env, self) => self.renderToken(tokens, index, options));
+  md.renderer.rules.link_close = (tokens, index, options, env, self) => {
+    let opener = index - 1;
+    while (opener >= 0 && tokens[opener].type !== 'link_open') opener -= 1;
+    if (opener >= 0 && tokens[opener].meta?.missingArchive) tokens[index].tag = 'span';
+    return defaultLinkClose(tokens, index, options, env, self);
   };
 
   return md;

@@ -108,7 +108,7 @@ export function buildCmsConfig(config) {
             label: '摘要（可选）',
             widget: 'text',
             required: false,
-            hint: '显示在首页、档案索引与档案页标题下方，建议 1–2 句。',
+            hint: '显示在档案索引与档案页标题下方，建议 1–2 句。',
           },
           {
             name: 'alert',
@@ -157,11 +157,11 @@ export function buildCmsConfig(config) {
           },
           {
             name: 'featured',
-            label: '在首页展示',
+            label: '旧版精选标记（可选）',
             widget: 'boolean',
             default: false,
             required: false,
-            hint: '首页最多显示前六条勾选的档案。',
+            hint: '仅为兼容旧档案保留。新版首页不再使用精选标记；全部档案可在「检索档案」查看，并用“排序值”调整排列。',
           },
           {
             name: 'body',
@@ -190,7 +190,8 @@ function xmlEscape(value) {
     .replaceAll("'", '&apos;');
 }
 
-function archiveSearchRewriter(config) {
+function archiveSearchRewriter(config, archiveSlugs) {
+  const availableArchives = new Set(archiveSlugs);
   return (href) => {
     if (!href || href.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) {
       return href;
@@ -219,6 +220,10 @@ function archiveSearchRewriter(config) {
       target = `archives/${target.split('/').pop().replace(/\.md$/i, '.html')}`;
     }
     if (!target.startsWith('../')) target = `../${target}`;
+    const archiveLink = target.match(/^\.\.\/archives\/([^/]+)\.html$/);
+    if (archiveLink && archiveLink[1] !== 'index' && !availableArchives.has(archiveLink[1])) {
+      return null;
+    }
     return target + suffix;
   };
 }
@@ -246,6 +251,7 @@ export async function buildSite({ rootDir = DEFAULT_ROOT, outDir, quiet = false 
   const publicDir = path.join(root, 'public');
   const contentDir = path.join(root, 'content');
   const destinationArchives = path.join(destination, 'archives');
+  const rewriteArchiveLink = archiveSearchRewriter(config, archives.map((archive) => archive.slug));
 
   await rm(destination, { recursive: true, force: true });
   await mkdir(destination, { recursive: true });
@@ -270,7 +276,7 @@ export async function buildSite({ rootDir = DEFAULT_ROOT, outDir, quiet = false 
 
     const { html, headings } = renderMarkdown(archive.body, {
       rewriteImage,
-      rewriteLink: archiveSearchRewriter(config),
+      rewriteLink: rewriteArchiveLink,
     });
 
     const page = archivePage({
