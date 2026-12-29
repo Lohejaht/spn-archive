@@ -297,7 +297,7 @@ export function homePage({ config, archives }) {
     .map((archive, index) => homeFeature(archive, index, highlights.length))
     .join('');
   const rows = archives.map(homeRecord).join('');
-  const emptyLinks = `<a href="admin/index.html">/admin</a>`;
+  const emptyLinks = `<a href="admin/">/admin</a>`;
 
   const body = `
   <div class="hd-statusbar">
@@ -454,7 +454,7 @@ export function homePage({ config, archives }) {
         <div class="hd-notice__copy">
           <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> 公告与说明 <span class="hd-kicker__en">NOTICE</span></p>
           <h2 class="hd-notice__title" id="hd-notice-title">个人记录，仅限自用。</h2>
-          <p>本站为个人记录自用，访客只读；管理入口仅 <a class="hd-notice__admin" href="admin/index.html">/admin</a>。站内条目均为个人虚构设定，与任何现实机构、事件或人物无关。</p>
+          <p>本站为个人记录自用，访客只读；管理入口仅 <a class="hd-notice__admin" href="admin/">/admin</a>。站内条目均为个人虚构设定，与任何现实机构、事件或人物无关。</p>
         </div>
       </div>
     </section>
@@ -482,7 +482,7 @@ export function homePage({ config, archives }) {
     </div>
     <div class="wrap hd-footer__base">
       <p>© ${year} ${escapeHtml(config.name)}。本站为个人虚构设定记录，非现实机构官方档案。</p>
-      <p class="hd-footer__admin"><a href="admin/index.html">管理入口 <span class="mono">/admin</span></a></p>
+      <p class="hd-footer__admin"><a href="admin/">管理入口 <span class="mono">/admin</span></a></p>
     </div>
   </footer>`;
 
