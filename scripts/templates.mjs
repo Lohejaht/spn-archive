@@ -1,3 +1,5 @@
+import { DEFAULT_HOME_SETTINGS } from './lib/home-content.mjs';
+
 const HTML_ESCAPES = {
   '&': '&amp;',
   '<': '&lt;',
@@ -191,7 +193,13 @@ ${body}
 `;
 }
 
-function homeBulletin({ number, tag, title, text, href, action, arrow = '↗', pinned = false }) {
+function homeBulletin({ number, tag, title, text, href, action, external = false, pinned = false }) {
+  const arrow = href.startsWith('#') ? '↓' : '↗';
+  const actionMarkup =
+    href && action
+      ? `
+          <a class="hd-bulletin__link" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(action)}<span class="hd-bulletin__arrow" aria-hidden="true">${arrow}</span></a>`
+      : '';
   return `
       <li class="hd-bulletin${pinned ? ' hd-bulletin--pinned' : ''}">
         <article class="hd-bulletin__sheet">
@@ -201,7 +209,7 @@ function homeBulletin({ number, tag, title, text, href, action, arrow = '↗', p
           </p>
           <h3 class="hd-bulletin__title">${escapeHtml(title)}</h3>
           <p class="hd-bulletin__text">${escapeHtml(text)}</p>
-          <a class="hd-bulletin__link" href="${escapeHtml(href)}">${escapeHtml(action)}<span class="hd-bulletin__arrow" aria-hidden="true">${arrow}</span></a>
+          ${actionMarkup}
         </article>
       </li>`;
 }
@@ -235,7 +243,68 @@ function homeRecord(archive) {
         </li>`;
 }
 
-export function homePage({ config, archives }) {
+function homeRoute(guide, index, archives) {
+  const facts = guide.facts.length
+    ? `
+              <dl class="hd-route__facts">
+${guide.facts
+  .map(
+    (fact) => `                <div>
+                  <dt class="mono">${escapeHtml(fact.label)}</dt>
+                  <dd>${escapeHtml(fact.value)}</dd>
+                </div>`,
+  )
+  .join('\n')}
+              </dl>`
+    : '';
+  const trace = guide.trace.length
+    ? `
+              <div class="hd-lineage">
+                ${guide.traceLabel ? `<p class="hd-lineage__label mono">${escapeHtml(guide.traceLabel)}</p>` : ''}
+                <ol class="hd-lineage__track" aria-label="${escapeHtml(guide.traceLabel || '尊名演进阶段')}">
+${guide.trace.map((item) => `                  <li>${escapeHtml(item)}</li>`).join('\n')}
+                </ol>
+              </div>`
+    : '';
+
+  let source = '';
+  if (guide.sourceArchive || guide.sourceTitle || guide.sourceLabel) {
+    const archive = guide.sourceArchive
+      ? archives.find((candidate) => candidate.slug === guide.sourceArchive)
+      : null;
+    let sourceLink = '';
+    if (archive) {
+      const label = guide.sourceTitle || `${archive.code} · ${archive.title}`;
+      sourceLink = `<a class="hd-route__link" href="archives/${archive.slug}.html">${escapeHtml(label)}<span aria-hidden="true">↗</span></a>`;
+    } else if (guide.sourceArchive || guide.sourceTitle) {
+      const label = guide.sourceTitle || '关联档案已移除或暂未收录';
+      sourceLink = `<span class="hd-route__link hd-route__link--missing" title="关联档案已移除或暂未收录">${escapeHtml(label)}<span aria-hidden="true">—</span></span>`;
+    }
+    if (guide.sourceLabel || sourceLink) {
+      source = `
+              <footer class="hd-route__source">
+                ${guide.sourceLabel ? `<span class="hd-route__source-label mono">${escapeHtml(guide.sourceLabel)}</span>` : ''}
+                ${sourceLink}
+              </footer>`;
+    }
+  }
+
+  return `
+          <li class="hd-route">
+            <article class="hd-route__card">
+              <header class="hd-route__head">
+                <span class="hd-route__no mono">路线 ${padCount(index + 1)}</span>
+                <span class="hd-route__level mono">${escapeHtml(guide.level)}</span>
+              </header>
+              <h3 class="hd-route__title">${escapeHtml(guide.title)}</h3>
+              <p class="hd-route__text">${escapeHtml(guide.text)}</p>${facts}${trace}${source}
+            </article>
+          </li>`;
+}
+
+export function homePage({ config, archives, bulletins = [], guides = [], settings = {} }) {
+  const display = { ...DEFAULT_HOME_SETTINGS, ...settings };
+  const multiline = (value) => escapeHtml(value).replaceAll('\n', '<br>');
   const usedCategories = config.categories.filter((category) =>
     archives.some((archive) => archive.category === category),
   );
@@ -279,45 +348,24 @@ export function homePage({ config, archives }) {
     .join('');
   const rows = archives.map(homeRecord).join('');
   const emptyLinks = `<a href="admin/">/admin</a>`;
-  const guideSourceLink = (slug, label) => {
-    if (archives.some((archive) => archive.slug === slug)) {
-      return `<a class="hd-route__link" href="archives/${slug}.html">${escapeHtml(label)}<span aria-hidden="true">↗</span></a>`;
-    }
-    return `<span class="hd-route__link hd-route__link--missing" title="关联档案已移除或暂未收录">${escapeHtml(label)}<span aria-hidden="true">—</span></span>`;
-  };
-  const archiveBulletinText =
-    total > 0
-      ? `本轮共收录 ${total} 份公开卷宗、${usedCategories.length} 个分类；最近校订日期为 ${updatedLabel}。`
-      : '目前暂无公开卷宗；新收录的档案会在这里更新。';
-  const bulletins = [
-    {
-      number: 1,
-      tag: '置顶',
-      title: '公开阅览须知',
-      text: '访客无需账户即可阅览全部公开卷宗。本站没有登录入口，管理入口仅 /admin。',
-      href: 'about.html',
-      action: '查看阅览说明',
-    },
-    {
-      number: 2,
-      tag: '校订',
-      title: total > 0 ? '本轮校订已归档' : '等待首份卷宗',
-      text: archiveBulletinText,
-      href: 'archives/index.html',
-      action: total > 0 ? '查阅全部档案' : '前往档案列表',
-    },
-    {
-      number: 3,
-      tag: '指引',
-      title: '超凡之路：阅读指引',
-      text: '三条路线，从真我觉醒、尊名演进，到神位与神权。',
-      href: '#hd-guides',
-      action: '前往超凡之路',
-      arrow: '↓',
-    },
-  ]
-    .map((bulletin) => homeBulletin({ ...bulletin, pinned: bulletin.number === 1 }))
-    .join('');
+  const bulletinsMarkup = bulletins.length
+    ? `<ol class="hd-bulletins ${
+        bulletins.length > 3 ? 'hd-bulletins--many' : `hd-bulletins--${bulletins.length}`
+      }" aria-label="站内公告">
+${bulletins.map((bulletin, index) => homeBulletin({ ...bulletin, number: index + 1 })).join('\n')}
+        </ol>`
+    : `<div class="hd-empty hd-empty--inline" role="status">
+          <p class="hd-empty__code mono">BULLETIN BOARD // EMPTY</p>
+          <p class="hd-empty__text">暂无公告，请通过 ${emptyLinks} 发布。</p>
+        </div>`;
+  const routesMarkup = guides.length
+    ? `<ol class="hd-routes${guides.length <= 2 ? ` hd-routes--${guides.length}` : ''}">
+${guides.map((guide, index) => homeRoute(guide, index, archives)).join('\n')}
+        </ol>`
+    : `<div class="hd-empty hd-empty--inline" role="status">
+          <p class="hd-empty__code mono">ASCENSION GUIDE // EMPTY</p>
+          <p class="hd-empty__text">暂无攻略条目，请通过 ${emptyLinks} 新建。</p>
+        </div>`;
 
   const body = `
   <div class="hd-statusbar">
@@ -397,14 +445,12 @@ export function homePage({ config, archives }) {
       <div class="wrap">
         <header class="hd-section__head">
           <div>
-            <p class="hd-kicker mono"><span class="hd-kicker__no">01</span><span aria-hidden="true">/</span> 公告板 <span class="hd-kicker__en">BULLETIN BOARD</span></p>
-            <h2 class="hd-section__title" id="hd-board-title">档案公告板</h2>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">01</span><span aria-hidden="true">/</span> ${escapeHtml(display.bulletinKicker)} <span class="hd-kicker__en">${escapeHtml(display.bulletinKickerEn)}</span></p>
+            <h2 class="hd-section__title" id="hd-board-title">${escapeHtml(display.bulletinTitle)}</h2>
           </div>
-          <p class="hd-section__aside">站内动态、阅览须知与编录进度。</p>
+          <p class="hd-section__aside">${multiline(display.bulletinAside)}</p>
         </header>
-        <ol class="hd-bulletins" aria-label="站内公告">
-          ${bulletins}
-        </ol>
+        ${bulletinsMarkup}
       </div>
     </section>
 
@@ -466,93 +512,13 @@ export function homePage({ config, archives }) {
       <div class="wrap">
         <header class="hd-section__head">
           <div>
-            <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> 超凡之路 <span class="hd-kicker__en">ASCENSION GUIDE</span></p>
-            <h2 class="hd-section__title" id="hd-guides-title">超凡之路</h2>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> ${escapeHtml(display.guidesKicker)} <span class="hd-kicker__en">${escapeHtml(display.guidesKickerEn)}</span></p>
+            <h2 class="hd-section__title" id="hd-guides-title">${escapeHtml(display.guidesTitle)}</h2>
           </div>
-          <p class="hd-section__aside">从第一职权到八阶神位。<br>三条阅读路线，按图索骥。</p>
+          <p class="hd-section__aside">${multiline(display.guidesAside)}</p>
         </header>
-
-        <ol class="hd-routes">
-          <li class="hd-route">
-            <article class="hd-route__card">
-              <header class="hd-route__head">
-                <span class="hd-route__no mono">路线 01</span>
-                <span class="hd-route__level mono">入门 / START HERE</span>
-              </header>
-              <h3 class="hd-route__title">从「真我」开始</h3>
-              <p class="hd-route__text">所有超自然力量都来自真我。心灵中的另一个「自我」最初没有用处；觉醒第一职权后，它才蜕变为真我，并获得尊名。</p>
-              <dl class="hd-route__facts">
-                <div>
-                  <dt class="mono">起点</dt>
-                  <dd>觉醒第一职权，自我蜕变为真我</dd>
-                </div>
-                <div>
-                  <dt class="mono">读档</dt>
-                  <dd>人物编号末位对应生命阶层</dd>
-                </div>
-              </dl>
-              <footer class="hd-route__source">
-                <span class="hd-route__source-label mono">入门必读</span>
-                ${guideSourceLink('spn-rule-01-world', 'SPN-R-01 · 世界观总纲')}
-              </footer>
-            </article>
-          </li>
-
-          <li class="hd-route">
-            <article class="hd-route__card">
-              <header class="hd-route__head">
-                <span class="hd-route__no mono">路线 02</span>
-                <span class="hd-route__level mono">进阶 / TRACE THE NAME</span>
-              </header>
-              <h3 class="hd-route__title">尊名会随形态而变</h3>
-              <p class="hd-route__text">真我尊名不是固定称号。以「湛蓝告死者」江夜为例，档案记录了这样一条尊名演进链：</p>
-              <div class="hd-lineage">
-                <p class="hd-lineage__label mono">CASE FILE / GOC-1079-5 · 真我谱系</p>
-                <ol class="hd-lineage__track" aria-label="江夜的真我谱系">
-                  <li>幻影刺客</li>
-                  <li>死神幻影</li>
-                  <li>虚幻死神</li>
-                  <li>湛蓝告死者</li>
-                </ol>
-              </div>
-              <footer class="hd-route__source">
-                <span class="hd-route__source-label mono">案例卷宗</span>
-                ${guideSourceLink('goc-1079-5-jiangye', 'GOC-1079-5 · 湛蓝告死者')}
-              </footer>
-            </article>
-          </li>
-
-          <li class="hd-route">
-            <article class="hd-route__card">
-              <header class="hd-route__head">
-                <span class="hd-route__no mono">路线 03</span>
-                <span class="hd-route__level mono">终局 / ENDGAME</span>
-              </header>
-              <h3 class="hd-route__title">成神，先看神位</h3>
-              <p class="hd-route__text">八阶为真正的神明，当前只有十位。想成神的超凡生物，必须先将一位神明从神座上拉下来；登入八阶时，所持职权会蜕变为神权。</p>
-              <dl class="hd-route__facts">
-                <div>
-                  <dt class="mono">神位</dt>
-                  <dd>八阶为神明，当前仅十位</dd>
-                </div>
-                <div>
-                  <dt class="mono">门槛</dt>
-                  <dd>先将一位现任神明拉下神座</dd>
-                </div>
-                <div>
-                  <dt class="mono">神权</dt>
-                  <dd>登入八阶时，所持职权蜕变为神权</dd>
-                </div>
-              </dl>
-              <footer class="hd-route__source">
-                <span class="hd-route__source-label mono">规则原文</span>
-                ${guideSourceLink('spn-rule-02-pantheon', 'SPN-R-02 · 神谱、神位与上古律法')}
-              </footer>
-            </article>
-          </li>
-        </ol>
-
-        <p class="hd-guides__foot"><span class="mono" aria-hidden="true">//</span> 以上为阅读路线，不新增设定；规则原文以关联卷宗为准。</p>
+        ${routesMarkup}
+        ${display.guidesFootnote ? `<p class="hd-guides__foot"><span class="mono" aria-hidden="true">//</span> ${escapeHtml(display.guidesFootnote)}</p>` : ''}
       </div>
     </section>
 

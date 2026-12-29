@@ -111,3 +111,190 @@ collections:
       - name: body
         label: 正文（Markdown）
         widget: markdown
+  - name: home-settings
+    label: 首页 · 栏目文案
+    files:
+      - name: home
+        label: 首页栏目文案
+        file: content/home/settings.json
+        fields:
+          - name: bulletinKicker
+            label: 公告板中文栏目名
+            widget: string
+            hint: 显示在编号 01 后、英文栏目名之前。
+          - name: bulletinKickerEn
+            label: 公告板英文栏目名
+            widget: string
+          - name: bulletinTitle
+            label: 公告板大标题
+            widget: string
+          - name: bulletinAside
+            label: 公告板右侧说明
+            widget: text
+            hint: 显示在栏目标题右侧；可用回车换行。
+          - name: guidesKicker
+            label: 超凡之路中文栏目名
+            widget: string
+            hint: 显示在编号 03 后、英文栏目名之前。
+          - name: guidesKickerEn
+            label: 超凡之路英文栏目名
+            widget: string
+          - name: guidesTitle
+            label: 超凡之路大标题
+            widget: string
+          - name: guidesAside
+            label: 超凡之路右侧说明
+            widget: text
+            hint: 显示在栏目标题右侧；可用回车换行。
+          - name: guidesFootnote
+            label: 超凡之路底部注记
+            widget: text
+            required: false
+            hint: 显示在三张路线卡片下方；留空则不显示。
+  - name: home-bulletins
+    label: 首页 · 公告板
+    label_singular: 公告
+    folder: content/home/bulletins
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    identifier_field: title
+    summary: '{{fields.title}}'
+    sortable_fields:
+      - order
+      - title
+      - tag
+      - pinned
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+      - name: tag
+        label: 标签
+        widget: string
+        hint: 显示在卡片右上角，例如：置顶、校订、指引。
+      - name: text
+        label: 公告正文
+        widget: text
+        hint: 建议 1–3 句，显示在卡片标题下方。
+      - name: action
+        label: 操作文字（可选）
+        widget: string
+        required: false
+        hint: 例如：查看阅览说明。需与“跳转地址”同时填写或同时留空。
+      - name: link
+        label: 跳转地址（可选）
+        widget: string
+        required: false
+        hint: '站内相对地址如 about.html、archives/index.html，页面锚点如 #hd-guides，或 https:// 开头的网址。'
+      - name: order
+        label: 排序值
+        widget: number
+        value_type: int
+        default: 100
+        required: false
+        hint: 数值越小越靠前。卡片编号按最终顺序自动生成。
+      - name: pinned
+        label: 置顶样式
+        widget: boolean
+        default: false
+        required: false
+        hint: 开启后，卡片顶部用反白线强调，标签反白显示。
+  - name: home-guides
+    label: 首页 · 超凡之路
+    label_singular: 路线
+    folder: content/home/guides
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    identifier_field: title
+    summary: '{{fields.title}}'
+    sortable_fields:
+      - order
+      - title
+      - level
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+      - name: level
+        label: 路线等级 / 阶段
+        widget: string
+        hint: 显示在卡片右上角，例如：入门 / START HERE。
+      - name: text
+        label: 路线说明
+        widget: text
+        hint: 卡片正文，建议 1–3 句。
+      - name: facts
+        label: 要点表（可选）
+        widget: list
+        required: false
+        hint: 显示为“标签 / 内容”两列，可添加多条。
+        fields:
+          - name: label
+            label: 标签
+            widget: string
+          - name: value
+            label: 内容
+            widget: string
+      - name: trace_label
+        label: 谱系标题（可选）
+        widget: string
+        required: false
+        hint: 填写后，在说明下方显示独立的谱系框。
+      - name: trace
+        label: 演进链（可选）
+        widget: text
+        required: false
+        hint: 每行一个阶段，例如四行尊名。仅在填写了阶段时显示谱系框。
+      - name: source_label
+        label: 来源小标题（可选）
+        widget: string
+        required: false
+        hint: 例如：入门必读、案例卷宗、规则原文。
+      - name: source_archive
+        label: 关联档案（可选）
+        widget: select
+        required: false
+        options:
+          - label: GOC-12-7 · 夜游神 · 江天游
+            value: goc-12-7-yeyoushen
+          - label: GOC-1079-5 · 湛蓝告死者 · 江夜
+            value: goc-1079-5-jiangye
+          - label: EX-14-4 · 贪噬霜葬苍白寂静之主 · 杨岁寒
+            value: ex-14-4-yangsuihan
+          - label: GOC-377-6 · 炼狱之主
+            value: goc-377-6-lianyuzhizhu
+          - label: GOC-5193-4 · 残阳律者
+            value: goc-5193-4-canyangluzhe
+          - label: HOG-2-4 · 乱序
+            value: hog-2-4-luanxu
+          - label: SPN-ADM-001 · 写入验证记录
+            value: spn-adm-001
+          - label: SPN-R-01 · 世界观总纲 · 九阶、真我与编号
+            value: spn-rule-01-world
+          - label: SPN-R-02 · 神谱、神位与上古律法
+            value: spn-rule-02-pantheon
+          - label: SPN-O-01 · 九大超自然组织设定稿
+            value: spn-o-01-nine-orgs
+          - label: SA-1 · 镌刻
+            value: sa-1-juanke
+          - label: GT-793 · 拳击手（Boxer）
+            value: gt-793-boxer
+          - label: RE-0 · 遗迹名录
+            value: re-0-relic-index
+        hint: 从当前档案中选择，卡片底部会生成可点击的来源链接。
+      - name: source_title
+        label: 来源显示文字（可选）
+        widget: string
+        required: false
+        hint: 例如：SPN-R-01 · 世界观总纲。留空则使用关联档案的编号与标题；关联档案被删除时，来源会降级为不可点击的文字。
+      - name: order
+        label: 排序值
+        widget: number
+        value_type: int
+        default: 100
+        required: false
+        hint: 数值越小越靠前。路线编号按最终顺序自动生成。

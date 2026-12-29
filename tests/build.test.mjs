@@ -12,6 +12,12 @@ import {
   parseArchive,
 } from '../scripts/lib/content.mjs';
 import { renderMarkdown } from '../scripts/lib/render.mjs';
+import {
+  HomeContentError,
+  loadHomeContent,
+  parseHomeBulletin,
+  parseHomeGuide,
+} from '../scripts/lib/home-content.mjs';
 import { buildCmsConfig, buildSite, DEFAULT_ROOT } from '../scripts/build.mjs';
 import { homePage } from '../scripts/templates.mjs';
 
@@ -56,17 +62,154 @@ test('content directory is the single source of truth for all archive pages', as
   }
 });
 
-test('homepage keeps guide cards readable when a cited archive is removed in CMS', async () => {
+test('homepage keeps a guide card readable when its cited archive is removed in CMS', async () => {
   const config = await loadSiteConfig(PROJECT);
   const archives = await loadArchives(PROJECT, config);
-  const guideSlugs = ['spn-rule-01-world', 'goc-1079-5-jiangye', 'spn-rule-02-pantheon'];
-  const withoutCitedArchives = archives.filter((archive) => !guideSlugs.includes(archive.slug));
-  const home = homePage({ config, archives: withoutCitedArchives });
+  const cited = { ...archives[0] };
+  const guides = [
+    {
+      slug: 'test-guide',
+      file: 'test-guide.md',
+      sourcePath: 'content/home/guides/test-guide.md',
+      title: '测试路线仍可阅读',
+      level: '测试 / TEST',
+      text: '关联档案移除后，路线说明和标题应继续显示。',
+      facts: [],
+      traceLabel: '',
+      trace: [],
+      sourceLabel: '关联档案',
+      sourceArchive: cited.slug,
+      sourceTitle: '已移除的引用',
+      order: 10,
+    },
+  ];
+  const withoutCitedArchive = archives.filter((archive) => archive.slug !== cited.slug);
+  const home = homePage({
+    config,
+    archives: withoutCitedArchive,
+    bulletins: [],
+    guides,
+    settings: {},
+  });
 
-  assert.equal((home.match(/hd-route__link--missing/g) ?? []).length, 3);
-  for (const slug of guideSlugs) {
-    assert.ok(!home.includes(`href="archives/${slug}.html"`), `已删除的关联档案不应保留死链：${slug}`);
+  assert.ok(home.includes('测试路线仍可阅读'));
+  assert.equal((home.match(/hd-route__link--missing/g) ?? []).length, 1);
+  assert.ok(home.includes('已移除的引用'));
+  assert.ok(!home.includes(`href="archives/${cited.slug}.html"`), '已删除的关联档案不应保留死链');
+});
+
+test('homepage renders editable bulletin and ascension-guide entries', async () => {
+  const config = await loadSiteConfig(PROJECT);
+  const archives = await loadArchives(PROJECT, config);
+  const homeContent = await loadHomeContent(PROJECT);
+  const home = homePage({ config, archives, ...homeContent });
+
+  assert.deepEqual(Object.keys(homeContent.settings).sort(), [
+    'bulletinAside',
+    'bulletinKicker',
+    'bulletinKickerEn',
+    'bulletinTitle',
+    'guidesAside',
+    'guidesFootnote',
+    'guidesKicker',
+    'guidesKickerEn',
+    'guidesTitle',
+  ]);
+  assert.equal((home.match(/<li class="hd-bulletin\b/g) ?? []).length, homeContent.bulletins.length);
+  assert.equal((home.match(/<li class="hd-route\b/g) ?? []).length, homeContent.guides.length);
+  for (const bulletin of homeContent.bulletins) {
+    for (const value of [bulletin.title, bulletin.tag, bulletin.text, bulletin.action]) {
+      if (value) assert.ok(home.includes(value), `公告板缺少内容：${value}`);
+    }
+    if (bulletin.href) assert.ok(home.includes(`href="${bulletin.href}"`));
   }
+  for (const guide of homeContent.guides) {
+    for (const value of [guide.title, guide.level, guide.text, guide.sourceLabel, ...guide.trace]) {
+      if (value) assert.ok(home.includes(value), `超凡之路缺少内容：${value}`);
+    }
+    for (const fact of guide.facts) {
+      assert.ok(home.includes(fact.label));
+      assert.ok(home.includes(fact.value));
+    }
+  }
+
+  const empty = homePage({
+    config,
+    archives: [],
+    bulletins: [],
+    guides: [],
+    settings: {},
+  });
+  assert.ok(empty.includes('BULLETIN BOARD // EMPTY'));
+  assert.ok(empty.includes('暂无公告，请通过'));
+  assert.ok(empty.includes('ASCENSION GUIDE // EMPTY'));
+  assert.ok(empty.includes('暂无攻略条目，请通过'));
+});
+
+test('home bulletin and guide editors reject invalid input and normalize optional blocks', () => {
+  const markdown = (data) => `---\n${yaml.dump(data, { lineWidth: -1 }).trimEnd()}\n---\n\n正文\n`;
+  const bulletinBase = { title: '测试公告', tag: '测试', text: '公告正文' };
+
+  const linked = parseHomeBulletin(
+    'linked-notice.md',
+    markdown({ ...bulletinBase, action: '查看外部资料', link: 'https://example.com/guide', order: 5, pinned: true }),
+  );
+  assert.equal(linked.slug, 'linked-notice');
+  assert.equal(linked.href, 'https://example.com/guide');
+  assert.equal(linked.external, true);
+  assert.equal(linked.order, 5);
+  assert.equal(linked.pinned, true);
+
+  const plain = parseHomeBulletin('plain-notice.md', markdown(bulletinBase));
+  assert.equal(plain.href, '');
+  assert.equal(plain.action, '');
+  assert.equal(plain.order, 100);
+
+  assert.throws(
+    () => parseHomeBulletin('bad-notice.md', markdown({ ...bulletinBase, action: '没有链接' })),
+    (error) => error instanceof HomeContentError && /action 与 link 必须同时填写/.test(error.message),
+  );
+  assert.throws(
+    () => parseHomeBulletin('bad-notice.md', markdown({ ...bulletinBase, action: '危险', link: 'javascript:alert(1)' })),
+    (error) => error instanceof HomeContentError && /只允许使用 http/.test(error.message),
+  );
+  assert.throws(
+    () => parseHomeBulletin('bad-notice.md', markdown({ ...bulletinBase, action: '越界', link: '../private.html' })),
+    (error) => error instanceof HomeContentError && /不能越出站点目录/.test(error.message),
+  );
+  assert.throws(
+    () => parseHomeBulletin('bad-notice.md', markdown({ ...bulletinBase, unknown: true })),
+    (error) => error instanceof HomeContentError && /未支持字段 unknown/.test(error.message),
+  );
+
+  const guide = parseHomeGuide(
+    'test-route.md',
+    markdown({
+      title: '测试路线',
+      level: '入门 / START',
+      text: '路线正文',
+      facts: [{ label: '要点', value: '内容' }],
+      trace_label: '测试谱系',
+      trace: '第一形态\n第二形态',
+      source_label: '延伸阅读',
+      source_archive: 'spn-rule-01-world',
+      order: 7,
+    }),
+  );
+  assert.deepEqual(guide.facts, [{ label: '要点', value: '内容' }]);
+  assert.equal(guide.traceLabel, '测试谱系');
+  assert.deepEqual(guide.trace, ['第一形态', '第二形态']);
+  assert.equal(guide.sourceArchive, 'spn-rule-01-world');
+  assert.equal(guide.order, 7);
+
+  assert.throws(
+    () =>
+      parseHomeGuide(
+        'bad-route.md',
+        markdown({ title: '测试', level: '入门', text: '正文', facts: [{ label: '缺少内容' }] }),
+      ),
+    (error) => error instanceof HomeContentError && /缺少 value/.test(error.message),
+  );
 });
 
 test('frontmatter validation rejects missing, unknown and unsafe metadata', async () => {
@@ -292,6 +435,36 @@ test('full static build produces linked, image-complete pages and a valid CMS co
     assert.equal(collection.fields.find((field) => field.name === 'body').widget, 'markdown');
     assert.equal(collection.create, true);
     assert.equal(collection.delete, true);
+
+    assert.deepEqual(
+      adminConfig.collections.map((item) => item.name),
+      ['archives', 'home-settings', 'home-bulletins', 'home-guides'],
+    );
+    const homeSettings = adminConfig.collections.find((item) => item.name === 'home-settings');
+    assert.equal(homeSettings.files[0].file, 'content/home/settings.json');
+    assert.ok(homeSettings.files[0].fields.some((field) => field.name === 'bulletinTitle'));
+    assert.ok(homeSettings.files[0].fields.some((field) => field.name === 'guidesFootnote'));
+
+    const bulletins = adminConfig.collections.find((item) => item.name === 'home-bulletins');
+    assert.equal(bulletins.folder, 'content/home/bulletins');
+    assert.equal(bulletins.format, 'frontmatter');
+    assert.equal(bulletins.identifier_field, 'title');
+    assert.ok(bulletins.fields.some((field) => field.name === 'title' && field.required !== false));
+    assert.equal(bulletins.fields.find((field) => field.name === 'link').required, false);
+    assert.equal(bulletins.fields.find((field) => field.name === 'order').default, 100);
+
+    const guides = adminConfig.collections.find((item) => item.name === 'home-guides');
+    assert.equal(guides.folder, 'content/home/guides');
+    assert.equal(guides.create, true);
+    assert.equal(guides.delete, true);
+    assert.equal(guides.fields.find((field) => field.name === 'facts').widget, 'list');
+    const sourceField = guides.fields.find((field) => field.name === 'source_archive');
+    assert.equal(sourceField.widget, 'select');
+    assert.equal(sourceField.required, false);
+    assert.deepEqual(
+      sourceField.options.map((option) => option.value).sort(),
+      archives.map((archive) => archive.slug).sort(),
+    );
 
     const sitemap = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
     const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);

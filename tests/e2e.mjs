@@ -6,6 +6,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { loadArchives, loadSiteConfig } from '../scripts/lib/content.mjs';
+import { loadHomeContent } from '../scripts/lib/home-content.mjs';
 
 // 可选的真实浏览器冒烟测试：验证“双击预览”产物在桌面与手机宽度下的关键页面，
 // 以及本地 /admin 的 Sveltia 壳是否能加载。不会写入 GitHub，不需要访问令牌。
@@ -74,16 +75,26 @@ async function smokeDesktop(context) {
   const page = await context.newPage();
   const config = await loadSiteConfig(ROOT);
   const archives = await loadArchives(ROOT, config);
+  const homeContent = await loadHomeContent(ROOT);
   const home = await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   assert.equal(home.status(), 200);
   assert.match(await page.title(), /SPN/);
   const homepage = await page.locator('body').innerText();
   assert.ok(homepage.includes('收存不该被遗忘的记录。'));
-  for (const heading of ['档案公告板', '检索档案', '超凡之路', '个人记录，仅限自用。']) {
+  for (const heading of [
+    homeContent.settings.bulletinTitle,
+    '检索档案',
+    homeContent.settings.guidesTitle,
+    '个人记录，仅限自用。',
+  ]) {
     assert.ok(homepage.includes(heading), `首页缺少栏目：${heading}`);
   }
   assert.ok(!/GitHub 登录|登录后查看|sign in with/i.test(homepage), '访客首页不应出现登录提示');
   assert.equal(await page.locator('#hd-ledger .hd-record').count(), archives.length);
+  assert.equal(await page.locator('.hd-bulletin').count(), homeContent.bulletins.length);
+  assert.equal(await page.locator('.hd-route').count(), homeContent.guides.length);
+  for (const card of homeContent.bulletins) assert.ok(homepage.includes(card.title));
+  for (const card of homeContent.guides) assert.ok(homepage.includes(card.title));
 
   const index = await page.goto(`${BASE}/archives/`, { waitUntil: 'networkidle' });
   assert.equal(index.status(), 200);

@@ -449,6 +449,14 @@
   list-style: none;
 }
 
+.hd-bulletins--1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hd-bulletins--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .hd-bulletin {
   display: flex;
   min-width: 0;
@@ -560,6 +568,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.hd-routes--1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 880px;
+}
+
+.hd-routes--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .hd-route {
