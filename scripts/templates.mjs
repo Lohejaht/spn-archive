@@ -191,32 +191,18 @@ ${body}
 `;
 }
 
-function homeFeature(archive, index, total) {
-  const alert = archive.alert
-    ? `<span class="hd-flag mono" title="${escapeHtml(archive.alert)}">异常警示</span>`
-    : '';
-
+function homeBulletin({ number, tag, title, text, href, action, arrow = '↗', pinned = false }) {
   return `
-      <li class="hd-feature">
-        <a class="hd-feature__link" href="archives/${archive.slug}.html">
-          <span class="hd-feature__serial mono" aria-hidden="true">
-            <span class="hd-feature__no">${padCount(index + 1)}</span>
-            <span class="hd-feature__of">/ ${padCount(total)}</span>
-          </span>
-          <span class="hd-feature__body">
-            <span class="hd-feature__meta">
-              <span class="hd-feature__code mono">${escapeHtml(archive.code)}</span>
-              <span class="hd-feature__category">${escapeHtml(archive.category)}</span>
-              ${alert}
-            </span>
-            <span class="hd-feature__title">${escapeHtml(archive.title)}</span>
-            ${archive.summary ? `<span class="hd-feature__summary">${escapeHtml(archive.summary)}</span>` : ''}
-          </span>
-          <span class="hd-feature__side">
-            ${statusLabel(archive.status)}
-            <span class="hd-feature__arrow" aria-hidden="true">↗</span>
-          </span>
-        </a>
+      <li class="hd-bulletin${pinned ? ' hd-bulletin--pinned' : ''}">
+        <article class="hd-bulletin__sheet">
+          <p class="hd-bulletin__meta mono">
+            <span class="hd-bulletin__no">BULLETIN / ${padCount(number)}</span>
+            <span class="hd-bulletin__tag">${escapeHtml(tag)}</span>
+          </p>
+          <h3 class="hd-bulletin__title">${escapeHtml(title)}</h3>
+          <p class="hd-bulletin__text">${escapeHtml(text)}</p>
+          <a class="hd-bulletin__link" href="${escapeHtml(href)}">${escapeHtml(action)}<span class="hd-bulletin__arrow" aria-hidden="true">${arrow}</span></a>
+        </article>
       </li>`;
 }
 
@@ -250,8 +236,6 @@ function homeRecord(archive) {
 }
 
 export function homePage({ config, archives }) {
-  const featured = archives.filter((archive) => archive.featured);
-  const highlights = (featured.length > 0 ? featured : archives).slice(0, 3);
   const usedCategories = config.categories.filter((category) =>
     archives.some((archive) => archive.category === category),
   );
@@ -293,11 +277,41 @@ export function homePage({ config, archives }) {
       ),
     )
     .join('');
-  const highlightList = highlights
-    .map((archive, index) => homeFeature(archive, index, highlights.length))
-    .join('');
   const rows = archives.map(homeRecord).join('');
   const emptyLinks = `<a href="admin/">/admin</a>`;
+  const archiveBulletinText =
+    total > 0
+      ? `本轮共收录 ${total} 份公开卷宗、${usedCategories.length} 个分类；最近校订日期为 ${updatedLabel}。`
+      : '目前暂无公开卷宗；新收录的档案会在这里更新。';
+  const bulletins = [
+    {
+      number: 1,
+      tag: '置顶',
+      title: '公开阅览须知',
+      text: '访客无需账户即可阅览全部公开卷宗。本站没有登录入口，管理入口仅 /admin。',
+      href: 'about.html',
+      action: '查看阅览说明',
+    },
+    {
+      number: 2,
+      tag: '校订',
+      title: total > 0 ? '本轮校订已归档' : '等待首份卷宗',
+      text: archiveBulletinText,
+      href: 'archives/index.html',
+      action: total > 0 ? '查阅全部档案' : '前往档案列表',
+    },
+    {
+      number: 3,
+      tag: '指引',
+      title: '超凡之路：阅读指引',
+      text: '三条路线，从真我觉醒、尊名演进，到神位与神权。',
+      href: '#hd-guides',
+      action: '前往超凡之路',
+      arrow: '↓',
+    },
+  ]
+    .map((bulletin) => homeBulletin({ ...bulletin, pinned: bulletin.number === 1 }))
+    .join('');
 
   const body = `
   <div class="hd-statusbar">
@@ -373,24 +387,18 @@ export function homePage({ config, archives }) {
       </div>
     </section>
 
-    <section class="hd-entries" aria-labelledby="hd-entries-title">
+    <section class="hd-board" aria-labelledby="hd-board-title">
       <div class="wrap">
         <header class="hd-section__head">
           <div>
-            <p class="hd-kicker mono"><span class="hd-kicker__no">01</span><span aria-hidden="true">/</span> 档案入口 <span class="hd-kicker__en">SELECTED RECORDS</span></p>
-            <h2 class="hd-section__title" id="hd-entries-title">档案条目</h2>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">01</span><span aria-hidden="true">/</span> 公告板 <span class="hd-kicker__en">BULLETIN BOARD</span></p>
+            <h2 class="hd-section__title" id="hd-board-title">档案公告板</h2>
           </div>
-          <div class="hd-section__aside">
-            <p>从公开卷宗中精选的记录。</p>
-            <a class="hd-section__more" href="archives/index.html">查看全部 ${totalLabel} 条 <span aria-hidden="true">↗</span></a>
-          </div>
+          <p class="hd-section__aside">站内动态、阅览须知与编录进度。</p>
         </header>
-        ${
-          highlights.length > 0
-            ? `<ol class="hd-features">${highlightList}
-        </ol>`
-            : `<p class="hd-empty hd-empty--inline">暂无档案，请通过 ${emptyLinks} 新建。</p>`
-        }
+        <ol class="hd-bulletins" aria-label="站内公告">
+          ${bulletins}
+        </ol>
       </div>
     </section>
 
@@ -448,11 +456,105 @@ export function homePage({ config, archives }) {
       </div>
     </section>
 
+    <section class="hd-guides" id="hd-guides" aria-labelledby="hd-guides-title">
+      <div class="wrap">
+        <header class="hd-section__head">
+          <div>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> 超凡之路 <span class="hd-kicker__en">ASCENSION GUIDE</span></p>
+            <h2 class="hd-section__title" id="hd-guides-title">超凡之路</h2>
+          </div>
+          <p class="hd-section__aside">从第一职权到八阶神位。<br>三条阅读路线，按图索骥。</p>
+        </header>
+
+        <ol class="hd-routes">
+          <li class="hd-route">
+            <article class="hd-route__card">
+              <header class="hd-route__head">
+                <span class="hd-route__no mono">路线 01</span>
+                <span class="hd-route__level mono">入门 / START HERE</span>
+              </header>
+              <h3 class="hd-route__title">从「真我」开始</h3>
+              <p class="hd-route__text">所有超自然力量都来自真我。心灵中的另一个「自我」最初没有用处；觉醒第一职权后，它才蜕变为真我，并获得尊名。</p>
+              <dl class="hd-route__facts">
+                <div>
+                  <dt class="mono">起点</dt>
+                  <dd>觉醒第一职权，自我蜕变为真我</dd>
+                </div>
+                <div>
+                  <dt class="mono">读档</dt>
+                  <dd>人物编号末位对应生命阶层</dd>
+                </div>
+              </dl>
+              <footer class="hd-route__source">
+                <span class="hd-route__source-label mono">入门必读</span>
+                <a class="hd-route__link" href="archives/spn-rule-01-world.html">SPN-R-01 · 世界观总纲<span aria-hidden="true">↗</span></a>
+              </footer>
+            </article>
+          </li>
+
+          <li class="hd-route">
+            <article class="hd-route__card">
+              <header class="hd-route__head">
+                <span class="hd-route__no mono">路线 02</span>
+                <span class="hd-route__level mono">进阶 / TRACE THE NAME</span>
+              </header>
+              <h3 class="hd-route__title">尊名会随形态而变</h3>
+              <p class="hd-route__text">真我尊名不是固定称号。以「湛蓝告死者」江夜为例，档案记录了这样一条尊名演进链：</p>
+              <div class="hd-lineage">
+                <p class="hd-lineage__label mono">CASE FILE / GOC-1079-5 · 真我谱系</p>
+                <ol class="hd-lineage__track" aria-label="江夜的真我谱系">
+                  <li>幻影刺客</li>
+                  <li>死神幻影</li>
+                  <li>虚幻死神</li>
+                  <li>湛蓝告死者</li>
+                </ol>
+              </div>
+              <footer class="hd-route__source">
+                <span class="hd-route__source-label mono">案例卷宗</span>
+                <a class="hd-route__link" href="archives/goc-1079-5-jiangye.html">GOC-1079-5 · 湛蓝告死者<span aria-hidden="true">↗</span></a>
+              </footer>
+            </article>
+          </li>
+
+          <li class="hd-route">
+            <article class="hd-route__card">
+              <header class="hd-route__head">
+                <span class="hd-route__no mono">路线 03</span>
+                <span class="hd-route__level mono">终局 / ENDGAME</span>
+              </header>
+              <h3 class="hd-route__title">成神，先看神位</h3>
+              <p class="hd-route__text">八阶为真正的神明，当前只有十位。想成神的超凡生物，必须先将一位神明从神座上拉下来；登入八阶时，所持职权会蜕变为神权。</p>
+              <dl class="hd-route__facts">
+                <div>
+                  <dt class="mono">神位</dt>
+                  <dd>八阶为神明，当前仅十位</dd>
+                </div>
+                <div>
+                  <dt class="mono">门槛</dt>
+                  <dd>先将一位现任神明拉下神座</dd>
+                </div>
+                <div>
+                  <dt class="mono">神权</dt>
+                  <dd>登入八阶时，所持职权蜕变为神权</dd>
+                </div>
+              </dl>
+              <footer class="hd-route__source">
+                <span class="hd-route__source-label mono">规则原文</span>
+                <a class="hd-route__link" href="archives/spn-rule-02-pantheon.html">SPN-R-02 · 神谱、神位与上古律法<span aria-hidden="true">↗</span></a>
+              </footer>
+            </article>
+          </li>
+        </ol>
+
+        <p class="hd-guides__foot"><span class="mono" aria-hidden="true">//</span> 以上为阅读路线，不新增设定；规则原文以关联卷宗为准。</p>
+      </div>
+    </section>
+
     <section class="hd-notice" aria-labelledby="hd-notice-title">
       <div class="wrap hd-notice__inner">
         <div class="hd-notice__mark mono" aria-hidden="true">!</div>
         <div class="hd-notice__copy">
-          <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> 公告与说明 <span class="hd-kicker__en">NOTICE</span></p>
+          <p class="hd-kicker mono"><span class="hd-kicker__no">04</span><span aria-hidden="true">/</span> 公告与说明 <span class="hd-kicker__en">NOTICE</span></p>
           <h2 class="hd-notice__title" id="hd-notice-title">个人记录，仅限自用。</h2>
           <p>本站为个人记录自用，访客只读；管理入口仅 <a class="hd-notice__admin" href="admin/">/admin</a>。站内条目均为个人虚构设定，与任何现实机构、事件或人物无关。</p>
         </div>
