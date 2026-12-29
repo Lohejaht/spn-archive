@@ -157,81 +157,339 @@ ${body}
 `;
 }
 
+function homeDocument({ config, title = '', description, body }) {
+  const fullTitle = title ? `${title} — ${config.name}` : `${config.name} · ${config.tagline}`;
+  const canonical = new URL('index.html', config.siteUrl).href;
+
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(fullTitle)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta name="generator" content="SPN static builder">
+  <link rel="canonical" href="${escapeHtml(canonical)}">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="${escapeHtml(config.name)}">
+  <meta property="og:title" content="${escapeHtml(fullTitle)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${escapeHtml(canonical)}">
+</head>
+<body class="page home-dossier" data-page="home">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+${body}
+  <script src="assets/js/home.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function homeFeature(archive, index, total) {
+  const alert = archive.alert
+    ? `<span class="hd-flag mono" title="${escapeHtml(archive.alert)}">异常警示</span>`
+    : '';
+
+  return `
+      <li class="hd-feature">
+        <a class="hd-feature__link" href="archives/${archive.slug}.html">
+          <span class="hd-feature__serial mono" aria-hidden="true">
+            <span class="hd-feature__no">${padCount(index + 1)}</span>
+            <span class="hd-feature__of">/ ${padCount(total)}</span>
+          </span>
+          <span class="hd-feature__body">
+            <span class="hd-feature__meta">
+              <span class="hd-feature__code mono">${escapeHtml(archive.code)}</span>
+              <span class="hd-feature__category">${escapeHtml(archive.category)}</span>
+              ${alert}
+            </span>
+            <span class="hd-feature__title">${escapeHtml(archive.title)}</span>
+            ${archive.summary ? `<span class="hd-feature__summary">${escapeHtml(archive.summary)}</span>` : ''}
+          </span>
+          <span class="hd-feature__side">
+            ${statusLabel(archive.status)}
+            <span class="hd-feature__arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+      </li>`;
+}
+
+function homeRecord(archive) {
+  const searchText = [
+    archive.code,
+    archive.title,
+    archive.summary,
+    archive.category,
+    archive.status,
+    archive.classification,
+    archive.alert,
+  ].join(' ');
+  const alert = archive.alert
+    ? `<span class="hd-record__alert" title="${escapeHtml(archive.alert)}"><span aria-hidden="true">!</span><span class="visually-hidden">异常警示</span></span>`
+    : '';
+
+  return `
+        <li class="hd-record" data-category="${escapeHtml(archive.category)}" data-status="${escapeHtml(archive.status)}" data-search="${escapeHtml(normalizeForSearch(searchText))}">
+          <a class="hd-record__link" href="archives/${archive.slug}.html">
+            <span class="hd-record__code mono">${escapeHtml(archive.code)}${alert}</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">${escapeHtml(archive.title)}</span>
+              ${archive.summary ? `<span class="hd-record__summary">${escapeHtml(archive.summary)}</span>` : ''}
+            </span>
+            <span class="hd-record__category">${escapeHtml(archive.category)}</span>
+            ${statusLabel(archive.status)}
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>`;
+}
+
 export function homePage({ config, archives }) {
-  const featured = archives.filter((archive) => archive.featured).slice(0, 6);
-  const homepageList = featured.length > 0 ? featured : archives.slice(0, 6);
+  const featured = archives.filter((archive) => archive.featured);
+  const highlights = (featured.length > 0 ? featured : archives).slice(0, 3);
   const usedCategories = config.categories.filter((category) =>
     archives.some((archive) => archive.category === category),
   );
-  const total = padCount(archives.length);
+  const usedStatuses = config.statuses.filter((status) =>
+    archives.some((archive) => archive.status === status),
+  );
+  const total = archives.length;
+  const totalLabel = padCount(total);
   const categoryTotal = padCount(usedCategories.length);
-
-  const ledger = homepageList
-    .map((archive) => ledgerRow(archive, '', { searchable: false }))
+  const latestUpdated = archives.reduce(
+    (latest, archive) => (archive.updated > latest ? archive.updated : latest),
+    '',
+  );
+  const updatedLabel = latestUpdated ? latestUpdated.replaceAll('-', '.') : '—';
+  const year = new Date().getFullYear();
+  const categoryButton = (value, label, count) => `
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="${escapeHtml(value)}" data-filter-label="${escapeHtml(label)}" aria-pressed="${value === 'all'}" aria-label="${escapeHtml(label)}，${count} 条">
+              ${escapeHtml(label)}<span class="hd-filter__count mono" aria-hidden="true">${padCount(count)}</span>
+            </button>`;
+  const statusButton = (value, label, count) => `
+            <button class="hd-filter" type="button" data-filter-group="status" data-filter-value="${escapeHtml(value)}" data-filter-label="${escapeHtml(label)}" aria-pressed="${value === 'all'}" aria-label="${escapeHtml(label)}，${count} 条">
+              ${escapeHtml(label)}<span class="hd-filter__count mono" aria-hidden="true">${padCount(count)}</span>
+            </button>`;
+  const categoryButtons = usedCategories
+    .map((category) =>
+      categoryButton(
+        category,
+        category,
+        archives.filter((archive) => archive.category === category).length,
+      ),
+    )
     .join('');
+  const statusButtons = usedStatuses
+    .map((status) =>
+      statusButton(
+        status,
+        status,
+        archives.filter((archive) => archive.status === status).length,
+      ),
+    )
+    .join('');
+  const highlightList = highlights
+    .map((archive, index) => homeFeature(archive, index, highlights.length))
+    .join('');
+  const rows = archives.map(homeRecord).join('');
+  const emptyLinks = `<a href="admin/index.html">/admin</a>`;
 
   const body = `
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-topline">
-      <span class="mono">SPN://ARCHIVE_TERMINAL/公开卷</span>
-      <span class="mono">INDEX VOL. 01</span>
+  <div class="hd-statusbar">
+    <div class="wrap hd-statusbar__inner">
+      <p class="hd-statusbar__identity mono">
+        <span class="hd-statusbar__mark">${escapeHtml(config.wordmark)}</span>
+        <span class="hd-statusbar__slash" aria-hidden="true">/</span>
+        <span class="hd-statusbar__type">档案终端</span>
+        <span class="hd-statusbar__slash hd-statusbar__slash--wide" aria-hidden="true">/</span>
+        <span class="hd-statusbar__descriptor">PERSONAL ARCHIVE</span>
+      </p>
+      <p class="hd-statusbar__state mono">
+        <span class="hd-statusbar__wide">SECURE <span aria-hidden="true">•</span> RECORD <span aria-hidden="true">•</span> PERSONAL</span>
+        <span class="hd-statusbar__short">SECURE <span aria-hidden="true">•</span> PERSONAL</span>
+      </p>
     </div>
-    <h1 class="hero-lockup" id="hero-title">
-      <span class="visually-hidden">${escapeHtml(config.name)}</span>
-      <span class="hero-word" aria-hidden="true">${escapeHtml(config.wordmark)}</span><span class="hero-caret" aria-hidden="true"></span>
-    </h1>
-    <div class="hero-bottom">
-      <p class="hero-tagline">${escapeHtml(config.tagline)}</p>
-      <a class="hero-link" href="archives/index.html">
-        <span>进入档案索引</span>
-        <span class="arrow" aria-hidden="true">→</span>
+  </div>
+
+  <header class="hd-header">
+    <div class="wrap hd-header__inner">
+      <a class="brand" href="index.html" aria-label="${escapeHtml(config.name)} 首页">
+        <span class="brand-mark">${escapeHtml(config.wordmark)}</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-name">档案终端</span>
       </a>
+      <nav class="hd-nav" aria-label="主导航">
+        <a href="index.html" aria-current="page">首页</a>
+        <a href="archives/index.html">档案列表</a>
+        <a href="about.html">关于 / 说明</a>
+      </nav>
     </div>
-  </section>
+  </header>
 
-  <section class="home-index wrap" aria-labelledby="home-index-title">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow mono">DIRECTORY / 01</p>
-        <h2 id="home-index-title">档案条目</h2>
+  <main id="main">
+    <section class="hd-hero" aria-labelledby="hd-hero-title">
+      <div class="wrap hd-hero__inner">
+        <div class="hd-hero__meta mono">
+          <span>PERSONAL ANOMALY ARCHIVE</span>
+          <span>VOL. 01 / PUBLIC FILE</span>
+        </div>
+        <div class="hd-hero__grid">
+          <div class="hd-hero__lead">
+            <h1 class="hd-hero__title" id="hd-hero-title">
+              <span class="hd-hero__word">${escapeHtml(config.wordmark)}</span>
+              <span class="hd-hero__name">档案终端</span>
+            </h1>
+            <p class="hd-hero__subtitle">个人异常档案记录<span class="hd-hero__slash" aria-hidden="true">/</span>仅限自用，访客只读。</p>
+            <p class="hd-hero__tagline">${escapeHtml(config.tagline)}</p>
+          </div>
+          <aside class="hd-readout" aria-label="终端只读摘要">
+            <p class="hd-readout__head mono"><span class="hd-readout__signal" aria-hidden="true"></span>ARCHIVE STATUS: ONLINE</p>
+            <dl class="hd-readout__stats">
+              <div class="hd-readout__row">
+                <dt>公开卷宗</dt>
+                <dd class="mono">${totalLabel}</dd>
+              </div>
+              <div class="hd-readout__row">
+                <dt>收录分类</dt>
+                <dd class="mono">${categoryTotal}</dd>
+              </div>
+              <div class="hd-readout__row">
+                <dt>最近校订</dt>
+                <dd class="hd-readout__date mono">${updatedLabel}</dd>
+              </div>
+            </dl>
+            <p class="hd-readout__foot mono"><span>PUBLIC READ</span><span>SPN / 01</span></p>
+          </aside>
+        </div>
+        <div class="hd-hero__foot">
+          <p class="mono"><span class="hd-hero__status-mark" aria-hidden="true"></span>PUBLIC TERMINAL / 访客只读</p>
+          <a class="hd-hero__jump" href="#hd-index">进入分类检索 <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-      <p class="section-aside">公开卷宗 ${total} 条<br>按编录顺序陈列</p>
+    </section>
+
+    <section class="hd-entries" aria-labelledby="hd-entries-title">
+      <div class="wrap">
+        <header class="hd-section__head">
+          <div>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">01</span><span aria-hidden="true">/</span> 档案入口 <span class="hd-kicker__en">SELECTED RECORDS</span></p>
+            <h2 class="hd-section__title" id="hd-entries-title">档案条目</h2>
+          </div>
+          <div class="hd-section__aside">
+            <p>从公开卷宗中精选的记录。</p>
+            <a class="hd-section__more" href="archives/index.html">查看全部 ${totalLabel} 条 <span aria-hidden="true">↗</span></a>
+          </div>
+        </header>
+        ${
+          highlights.length > 0
+            ? `<ol class="hd-features">${highlightList}
+        </ol>`
+            : `<p class="hd-empty hd-empty--inline">暂无档案，请通过 ${emptyLinks} 新建。</p>`
+        }
+      </div>
+    </section>
+
+    <section class="hd-index" id="hd-index" aria-labelledby="hd-index-title">
+      <div class="wrap">
+        <header class="hd-section__head">
+          <div>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">02</span><span aria-hidden="true">/</span> 分类检索 <span class="hd-kicker__en">ARCHIVE INDEX</span></p>
+            <h2 class="hd-section__title" id="hd-index-title">检索档案</h2>
+          </div>
+          <p class="hd-section__aside">全部公开卷宗，按编录顺序陈列。<br>可按分类、状态或关键词筛选。</p>
+        </header>
+
+        <div class="hd-tools">
+          <div class="hd-query">
+            <label class="hd-query__label mono" for="hd-search">关键词 / KEYWORD</label>
+            <div class="hd-query__control">
+              <span class="hd-query__prompt mono" aria-hidden="true">›</span>
+              <input class="hd-query__input" id="hd-search" name="q" type="search" placeholder="编号、标题或摘要" autocomplete="off" spellcheck="false"${total === 0 ? ' disabled' : ''}>
+            </div>
+          </div>
+          <div class="hd-result">
+            <p class="hd-result__count" aria-live="polite">显示 <strong class="mono" id="hd-result-count">${total}</strong> <span aria-hidden="true">/</span><span class="visually-hidden"> 共 </span>${total} 条</p>
+            <button class="hd-reset" id="hd-reset" type="button" hidden>重置条件</button>
+          </div>
+        </div>
+
+        <div class="hd-filters">
+          <div class="hd-filter-row" role="group" aria-labelledby="hd-filter-category-label">
+            <p class="hd-filter-row__label mono" id="hd-filter-category-label">分类 / CATEGORY</p>
+            <div class="hd-filter-options">
+              ${categoryButton('all', '全部分类', total)}${categoryButtons}
+            </div>
+          </div>
+          <div class="hd-filter-row" role="group" aria-labelledby="hd-filter-status-label">
+            <p class="hd-filter-row__label mono" id="hd-filter-status-label">状态 / STATUS</p>
+            <div class="hd-filter-options">
+              ${statusButton('all', '全部状态', total)}${statusButtons}
+            </div>
+          </div>
+        </div>
+
+        <noscript>
+          <p class="hd-noscript">当前未启用脚本：分类、状态与关键词筛选不可用，全部档案仍列在下方。</p>
+        </noscript>
+
+        <ol class="hd-ledger" id="hd-ledger" aria-label="全部公开档案">
+          ${rows}
+        </ol>
+        <div class="hd-empty" id="hd-empty" role="status"${total > 0 ? ' hidden' : ''}>
+          <p class="hd-empty__code mono" id="hd-empty-code">ARCHIVE EMPTY // 00</p>
+          <p class="hd-empty__text" id="hd-empty-default">暂无档案，请通过 ${emptyLinks} 新建。</p>
+          <p class="hd-empty__text" id="hd-empty-filter" hidden>没有符合当前筛选条件的档案。请调整关键词，或重置条件。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hd-notice" aria-labelledby="hd-notice-title">
+      <div class="wrap hd-notice__inner">
+        <div class="hd-notice__mark mono" aria-hidden="true">!</div>
+        <div class="hd-notice__copy">
+          <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> 公告与说明 <span class="hd-kicker__en">NOTICE</span></p>
+          <h2 class="hd-notice__title" id="hd-notice-title">个人记录，仅限自用。</h2>
+          <p>本站为个人记录自用，访客只读；管理入口仅 <a class="hd-notice__admin" href="admin/index.html">/admin</a>。站内条目均为个人虚构设定，与任何现实机构、事件或人物无关。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hd-footer">
+    <div class="wrap hd-footer__main">
+      <div class="hd-footer__brand">
+        <a class="hd-footer__logo" href="index.html" aria-label="${escapeHtml(config.name)} 首页">
+          <span class="hd-footer__wordmark">${escapeHtml(config.wordmark)}</span>
+          <span class="hd-footer__name">档案终端</span>
+        </a>
+        <p>${escapeHtml(config.tagline)}</p>
+      </div>
+      <div class="hd-footer__col">
+        <p class="hd-footer__label mono">SITEMAP / 导航</p>
+        <a href="archives/index.html">档案列表</a>
+        <a href="about.html">关于 / 说明</a>
+      </div>
+      <div class="hd-footer__col">
+        <p class="hd-footer__label mono">ARCHIVE / 说明</p>
+        <p>个人虚构档案库</p>
+        <p>公开阅览 · 访客只读</p>
+      </div>
     </div>
-    <ol class="ledger ledger--home">
-      ${ledger}
-    </ol>
-    <div class="home-actions">
-      <a class="button" href="archives/index.html">查看全部 ${total} 条档案 <span aria-hidden="true">→</span></a>
-      <a class="button button--quiet" href="about.html">阅览说明</a>
+    <div class="wrap hd-footer__base">
+      <p>© ${year} ${escapeHtml(config.name)}。本站为个人虚构设定记录，非现实机构官方档案。</p>
+      <p class="hd-footer__admin"><a href="admin/index.html">管理入口 <span class="mono">/admin</span></a></p>
     </div>
-  </section>
+  </footer>`;
 
-  <section class="figures wrap" aria-label="站点概览">
-    <dl class="figures-grid">
-      <div class="figure-cell">
-        <dt>公开卷宗</dt>
-        <dd class="mono">${total}</dd>
-      </div>
-      <div class="figure-cell">
-        <dt>收录分类</dt>
-        <dd class="mono">${categoryTotal}</dd>
-      </div>
-      <div class="figure-cell">
-        <dt>访客登录</dt>
-        <dd class="mono">00</dd>
-      </div>
-    </dl>
-    <p class="figures-note">没有访客账户，没有登录环节。直接打开，完整阅读。</p>
-  </section>`;
-
-  return layout({
+  return homeDocument({
     config,
-    pathName: 'index.html',
-    current: 'home',
-    body,
-    bodyClass: 'home',
-    dataPage: 'home',
     description: `${config.tagline} ${config.description}`,
+    body,
   });
 }
 

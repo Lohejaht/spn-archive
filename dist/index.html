@@ -11,6 +11,7 @@
   <link rel="canonical" href="https://lohejaht.github.io/spn-archive/index.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/home.css">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="SPN 档案终端">
@@ -18,177 +19,454 @@
   <meta property="og:description" content="收存不该被遗忘的记录。 SPN 是一个个人虚构档案库，公开陈列异常生命、世界规则、器物与故事。无需注册，直接阅览全部卷宗。">
   <meta property="og:url" content="https://lohejaht.github.io/spn-archive/index.html">
 </head>
-<body class="page home" data-page="home">
+<body class="page home-dossier" data-page="home">
   <a class="skip-link" href="#main">跳到主要内容</a>
-  
-  <header class="site-header">
-    <div class="wrap header-inner">
+
+  <div class="hd-statusbar">
+    <div class="wrap hd-statusbar__inner">
+      <p class="hd-statusbar__identity mono">
+        <span class="hd-statusbar__mark">SPN</span>
+        <span class="hd-statusbar__slash" aria-hidden="true">/</span>
+        <span class="hd-statusbar__type">档案终端</span>
+        <span class="hd-statusbar__slash hd-statusbar__slash--wide" aria-hidden="true">/</span>
+        <span class="hd-statusbar__descriptor">PERSONAL ARCHIVE</span>
+      </p>
+      <p class="hd-statusbar__state mono">
+        <span class="hd-statusbar__wide">SECURE <span aria-hidden="true">•</span> RECORD <span aria-hidden="true">•</span> PERSONAL</span>
+        <span class="hd-statusbar__short">SECURE <span aria-hidden="true">•</span> PERSONAL</span>
+      </p>
+    </div>
+  </div>
+
+  <header class="hd-header">
+    <div class="wrap hd-header__inner">
       <a class="brand" href="index.html" aria-label="SPN 档案终端 首页">
         <span class="brand-mark">SPN</span>
         <span class="brand-divider" aria-hidden="true"></span>
         <span class="brand-name">档案终端</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
+      <nav class="hd-nav" aria-label="主导航">
         <a href="index.html" aria-current="page">首页</a>
-        <a href="archives/index.html">档案索引</a>
-        <a href="about.html">阅览说明</a>
+        <a href="archives/index.html">档案列表</a>
+        <a href="about.html">关于 / 说明</a>
       </nav>
     </div>
   </header>
+
   <main id="main">
+    <section class="hd-hero" aria-labelledby="hd-hero-title">
+      <div class="wrap hd-hero__inner">
+        <div class="hd-hero__meta mono">
+          <span>PERSONAL ANOMALY ARCHIVE</span>
+          <span>VOL. 01 / PUBLIC FILE</span>
+        </div>
+        <div class="hd-hero__grid">
+          <div class="hd-hero__lead">
+            <h1 class="hd-hero__title" id="hd-hero-title">
+              <span class="hd-hero__word">SPN</span>
+              <span class="hd-hero__name">档案终端</span>
+            </h1>
+            <p class="hd-hero__subtitle">个人异常档案记录<span class="hd-hero__slash" aria-hidden="true">/</span>仅限自用，访客只读。</p>
+            <p class="hd-hero__tagline">收存不该被遗忘的记录。</p>
+          </div>
+          <aside class="hd-readout" aria-label="终端只读摘要">
+            <p class="hd-readout__head mono"><span class="hd-readout__signal" aria-hidden="true"></span>ARCHIVE STATUS: ONLINE</p>
+            <dl class="hd-readout__stats">
+              <div class="hd-readout__row">
+                <dt>公开卷宗</dt>
+                <dd class="mono">14</dd>
+              </div>
+              <div class="hd-readout__row">
+                <dt>收录分类</dt>
+                <dd class="mono">06</dd>
+              </div>
+              <div class="hd-readout__row">
+                <dt>最近校订</dt>
+                <dd class="hd-readout__date mono">2026.12.28</dd>
+              </div>
+            </dl>
+            <p class="hd-readout__foot mono"><span>PUBLIC READ</span><span>SPN / 01</span></p>
+          </aside>
+        </div>
+        <div class="hd-hero__foot">
+          <p class="mono"><span class="hd-hero__status-mark" aria-hidden="true"></span>PUBLIC TERMINAL / 访客只读</p>
+          <a class="hd-hero__jump" href="#hd-index">进入分类检索 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
 
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-topline">
-      <span class="mono">SPN://ARCHIVE_TERMINAL/公开卷</span>
-      <span class="mono">INDEX VOL. 01</span>
-    </div>
-    <h1 class="hero-lockup" id="hero-title">
-      <span class="visually-hidden">SPN 档案终端</span>
-      <span class="hero-word" aria-hidden="true">SPN</span><span class="hero-caret" aria-hidden="true"></span>
-    </h1>
-    <div class="hero-bottom">
-      <p class="hero-tagline">收存不该被遗忘的记录。</p>
-      <a class="hero-link" href="archives/index.html">
-        <span>进入档案索引</span>
-        <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </section>
+    <section class="hd-entries" aria-labelledby="hd-entries-title">
+      <div class="wrap">
+        <header class="hd-section__head">
+          <div>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">01</span><span aria-hidden="true">/</span> 档案入口 <span class="hd-kicker__en">SELECTED RECORDS</span></p>
+            <h2 class="hd-section__title" id="hd-entries-title">档案条目</h2>
+          </div>
+          <div class="hd-section__aside">
+            <p>从公开卷宗中精选的记录。</p>
+            <a class="hd-section__more" href="archives/index.html">查看全部 14 条 <span aria-hidden="true">↗</span></a>
+          </div>
+        </header>
+        <ol class="hd-features">
+      <li class="hd-feature">
+        <a class="hd-feature__link" href="archives/goc-12-7-yeyoushen.html">
+          <span class="hd-feature__serial mono" aria-hidden="true">
+            <span class="hd-feature__no">01</span>
+            <span class="hd-feature__of">/ 03</span>
+          </span>
+          <span class="hd-feature__body">
+            <span class="hd-feature__meta">
+              <span class="hd-feature__code mono">GOC-12-7</span>
+              <span class="hd-feature__category">人物档案</span>
+              
+            </span>
+            <span class="hd-feature__title">夜游神 · 江天游</span>
+            <span class="hd-feature__summary">联盟 S 级专员、十五名议员之一。七项职权中，前四项留有原始条文，后三项仅存名称。</span>
+          </span>
+          <span class="hd-feature__side">
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-feature__arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+      </li>
+      <li class="hd-feature">
+        <a class="hd-feature__link" href="archives/goc-1079-5-jiangye.html">
+          <span class="hd-feature__serial mono" aria-hidden="true">
+            <span class="hd-feature__no">02</span>
+            <span class="hd-feature__of">/ 03</span>
+          </span>
+          <span class="hd-feature__body">
+            <span class="hd-feature__meta">
+              <span class="hd-feature__code mono">GOC-1079-5</span>
+              <span class="hd-feature__category">人物档案</span>
+              
+            </span>
+            <span class="hd-feature__title">湛蓝告死者 · 江夜</span>
+            <span class="hd-feature__summary">从“虚幻死神”到“湛蓝告死者”。六项职权、继承自导师的火焰，以及武器、形象与版本沿革的最终汇编。</span>
+          </span>
+          <span class="hd-feature__side">
+            <span class="status" data-status="已修订">已修订</span>
+            <span class="hd-feature__arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+      </li>
+      <li class="hd-feature">
+        <a class="hd-feature__link" href="archives/ex-14-4-yangsuihan.html">
+          <span class="hd-feature__serial mono" aria-hidden="true">
+            <span class="hd-feature__no">03</span>
+            <span class="hd-feature__of">/ 03</span>
+          </span>
+          <span class="hd-feature__body">
+            <span class="hd-feature__meta">
+              <span class="hd-feature__code mono">EX-14-4</span>
+              <span class="hd-feature__category">人物档案</span>
+              <span class="hd-flag mono" title="S 级悬赏与危险等级 · 终版职权细节尚待作者补定">异常警示</span>
+            </span>
+            <span class="hd-feature__title">贪噬霜葬苍白寂静之主 · 杨岁寒</span>
+            <span class="hd-feature__summary">原 GOC 专员“寒霭”，后入探秘者。早期档案记七项能力，终版只给真我谱系与八项职权名，未附技能详情。</span>
+          </span>
+          <span class="hd-feature__side">
+            <span class="status" data-status="已修订">已修订</span>
+            <span class="hd-feature__arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+      </li>
+        </ol>
+      </div>
+    </section>
 
-  <section class="home-index wrap" aria-labelledby="home-index-title">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow mono">DIRECTORY / 01</p>
-        <h2 id="home-index-title">档案条目</h2>
-      </div>
-      <p class="section-aside">公开卷宗 16 条<br>按编录顺序陈列</p>
-    </div>
-    <ol class="ledger ledger--home">
-      
-    <li class="ledger-item">
-      <a class="ledger-link" href="archives/goc-12-7-yeyoushen.html">
-        <span class="ledger-code mono">GOC-12-7</span>
-        <span class="ledger-main">
-          <span class="ledger-title">夜游神 · 江天游</span>
-          <span class="ledger-summary">联盟 S 级专员、十五名议员之一。七项职权中，前四项留有原始条文，后三项仅存名称。</span>
-        </span>
-        <span class="ledger-category">人物档案</span>
-        <span class="status" data-status="已归档">已归档</span>
-        <span class="ledger-arrow" aria-hidden="true">↗</span>
-      </a>
-    </li>
-    <li class="ledger-item">
-      <a class="ledger-link" href="archives/goc-1079-5-jiangye.html">
-        <span class="ledger-code mono">GOC-1079-5</span>
-        <span class="ledger-main">
-          <span class="ledger-title">湛蓝告死者 · 江夜</span>
-          <span class="ledger-summary">从“虚幻死神”到“湛蓝告死者”。六项职权、继承自导师的火焰，以及武器、形象与版本沿革的最终汇编。</span>
-        </span>
-        <span class="ledger-category">人物档案</span>
-        <span class="status" data-status="已修订">已修订</span>
-        <span class="ledger-arrow" aria-hidden="true">↗</span>
-      </a>
-    </li>
-    <li class="ledger-item">
-      <a class="ledger-link" href="archives/ex-14-4-yangsuihan.html">
-        <span class="ledger-code mono">EX-14-4</span>
-        <span class="ledger-main">
-          <span class="ledger-title">贪噬霜葬苍白寂静之主 · 杨岁寒</span>
-          <span class="ledger-summary">原 GOC 专员“寒霭”，后入探秘者。早期档案记七项能力，终版只给真我谱系与八项职权名，未附技能详情。</span>
-        </span>
-        <span class="ledger-category">人物档案</span>
-        <span class="status" data-status="已修订">已修订</span>
-        <span class="ledger-arrow" aria-hidden="true">↗</span>
-      </a>
-    </li>
-    <li class="ledger-item">
-      <a class="ledger-link" href="archives/spn-rule-01-world.html">
-        <span class="ledger-code mono">SPN-R-01</span>
-        <span class="ledger-main">
-          <span class="ledger-title">世界观总纲 · 九阶、真我与编号</span>
-          <span class="ledger-summary">九阶生命、真我与职权、编号格式，以及保密条例下的随机化与继承。只把作者明确说出的内容写成规则。</span>
-        </span>
-        <span class="ledger-category">规则档案</span>
-        <span class="status" data-status="已归档">已归档</span>
-        <span class="ledger-arrow" aria-hidden="true">↗</span>
-      </a>
-    </li>
-    <li class="ledger-item">
-      <a class="ledger-link" href="archives/sa-1-juanke.html">
-        <span class="ledger-code mono">SA-1</span>
-        <span class="ledger-main">
-          <span class="ledger-title">镌刻</span>
-          <span class="ledger-summary">一把可在任意维度、地点与时间刻下锚点的晶蓝色长刀。它是对现实的直接改写，也能投出供 GOC 站点使用的投影。</span>
-        </span>
-        <span class="ledger-category">器物档案</span>
-        <span class="status" data-status="已归档">已归档</span>
-        <span class="ledger-arrow" aria-hidden="true">↗</span>
-      </a>
-    </li>
-    <li class="ledger-item">
-      <a class="ledger-link" href="archives/story-01-yuye-cuiren.html">
-        <span class="ledger-code mono">STORY-01</span>
-        <span class="ledger-main">
-          <span class="ledger-title">雨夜淬刃</span>
-          <span class="ledger-summary">《虚幻死神》开篇：2023 年东南亚联合清剿。二阶的江夜与杨岁寒跃入暴雨，寒骨列车在雨夜初鸣。</span>
-        </span>
-        <span class="ledger-category">故事档案</span>
-        <span class="status" data-status="已归档">已归档</span>
-        <span class="ledger-arrow" aria-hidden="true">↗</span>
-      </a>
-    </li>
-    </ol>
-    <div class="home-actions">
-      <a class="button" href="archives/index.html">查看全部 16 条档案 <span aria-hidden="true">→</span></a>
-      <a class="button button--quiet" href="about.html">阅览说明</a>
-    </div>
-  </section>
+    <section class="hd-index" id="hd-index" aria-labelledby="hd-index-title">
+      <div class="wrap">
+        <header class="hd-section__head">
+          <div>
+            <p class="hd-kicker mono"><span class="hd-kicker__no">02</span><span aria-hidden="true">/</span> 分类检索 <span class="hd-kicker__en">ARCHIVE INDEX</span></p>
+            <h2 class="hd-section__title" id="hd-index-title">检索档案</h2>
+          </div>
+          <p class="hd-section__aside">全部公开卷宗，按编录顺序陈列。<br>可按分类、状态或关键词筛选。</p>
+        </header>
 
-  <section class="figures wrap" aria-label="站点概览">
-    <dl class="figures-grid">
-      <div class="figure-cell">
-        <dt>公开卷宗</dt>
-        <dd class="mono">16</dd>
+        <div class="hd-tools">
+          <div class="hd-query">
+            <label class="hd-query__label mono" for="hd-search">关键词 / KEYWORD</label>
+            <div class="hd-query__control">
+              <span class="hd-query__prompt mono" aria-hidden="true">›</span>
+              <input class="hd-query__input" id="hd-search" name="q" type="search" placeholder="编号、标题或摘要" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="hd-result">
+            <p class="hd-result__count" aria-live="polite">显示 <strong class="mono" id="hd-result-count">14</strong> <span aria-hidden="true">/</span><span class="visually-hidden"> 共 </span>14 条</p>
+            <button class="hd-reset" id="hd-reset" type="button" hidden>重置条件</button>
+          </div>
+        </div>
+
+        <div class="hd-filters">
+          <div class="hd-filter-row" role="group" aria-labelledby="hd-filter-category-label">
+            <p class="hd-filter-row__label mono" id="hd-filter-category-label">分类 / CATEGORY</p>
+            <div class="hd-filter-options">
+              
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="all" data-filter-label="全部分类" aria-pressed="true" aria-label="全部分类，14 条">
+              全部分类<span class="hd-filter__count mono" aria-hidden="true">14</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="人物档案" data-filter-label="人物档案" aria-pressed="false" aria-label="人物档案，7 条">
+              人物档案<span class="hd-filter__count mono" aria-hidden="true">07</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="规则档案" data-filter-label="规则档案" aria-pressed="false" aria-label="规则档案，2 条">
+              规则档案<span class="hd-filter__count mono" aria-hidden="true">02</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="组织档案" data-filter-label="组织档案" aria-pressed="false" aria-label="组织档案，1 条">
+              组织档案<span class="hd-filter__count mono" aria-hidden="true">01</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="器物档案" data-filter-label="器物档案" aria-pressed="false" aria-label="器物档案，1 条">
+              器物档案<span class="hd-filter__count mono" aria-hidden="true">01</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="序列档案" data-filter-label="序列档案" aria-pressed="false" aria-label="序列档案，2 条">
+              序列档案<span class="hd-filter__count mono" aria-hidden="true">02</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="category" data-filter-value="站务档案" data-filter-label="站务档案" aria-pressed="false" aria-label="站务档案，1 条">
+              站务档案<span class="hd-filter__count mono" aria-hidden="true">01</span>
+            </button>
+            </div>
+          </div>
+          <div class="hd-filter-row" role="group" aria-labelledby="hd-filter-status-label">
+            <p class="hd-filter-row__label mono" id="hd-filter-status-label">状态 / STATUS</p>
+            <div class="hd-filter-options">
+              
+            <button class="hd-filter" type="button" data-filter-group="status" data-filter-value="all" data-filter-label="全部状态" aria-pressed="true" aria-label="全部状态，14 条">
+              全部状态<span class="hd-filter__count mono" aria-hidden="true">14</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="status" data-filter-value="已归档" data-filter-label="已归档" aria-pressed="false" aria-label="已归档，11 条">
+              已归档<span class="hd-filter__count mono" aria-hidden="true">11</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="status" data-filter-value="已修订" data-filter-label="已修订" aria-pressed="false" aria-label="已修订，2 条">
+              已修订<span class="hd-filter__count mono" aria-hidden="true">02</span>
+            </button>
+            <button class="hd-filter" type="button" data-filter-group="status" data-filter-value="设计稿" data-filter-label="设计稿" aria-pressed="false" aria-label="设计稿，1 条">
+              设计稿<span class="hd-filter__count mono" aria-hidden="true">01</span>
+            </button>
+            </div>
+          </div>
+        </div>
+
+        <noscript>
+          <p class="hd-noscript">当前未启用脚本：分类、状态与关键词筛选不可用，全部档案仍列在下方。</p>
+        </noscript>
+
+        <ol class="hd-ledger" id="hd-ledger" aria-label="全部公开档案">
+          
+        <li class="hd-record" data-category="人物档案" data-status="已归档" data-search="goc-12-7 夜游神 · 江天游 联盟 s 级专员、十五名议员之一。七项职权中,前四项留有原始条文,后三项仅存名称。 人物档案 已归档 s 级权限">
+          <a class="hd-record__link" href="archives/goc-12-7-yeyoushen.html">
+            <span class="hd-record__code mono">GOC-12-7</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">夜游神 · 江天游</span>
+              <span class="hd-record__summary">联盟 S 级专员、十五名议员之一。七项职权中，前四项留有原始条文，后三项仅存名称。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="人物档案" data-status="已修订" data-search="goc-1079-5 湛蓝告死者 · 江夜 从“虚幻死神”到“湛蓝告死者”。六项职权、继承自导师的火焰,以及武器、形象与版本沿革的最终汇编。 人物档案 已修订 s 级权限">
+          <a class="hd-record__link" href="archives/goc-1079-5-jiangye.html">
+            <span class="hd-record__code mono">GOC-1079-5</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">湛蓝告死者 · 江夜</span>
+              <span class="hd-record__summary">从“虚幻死神”到“湛蓝告死者”。六项职权、继承自导师的火焰，以及武器、形象与版本沿革的最终汇编。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已修订">已修订</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="人物档案" data-status="已修订" data-search="ex-14-4 贪噬霜葬苍白寂静之主 · 杨岁寒 原 goc 专员“寒霭”,后入探秘者。早期档案记七项能力,终版只给真我谱系与八项职权名,未附技能详情。 人物档案 已修订 s 级专员 s 级悬赏与危险等级 · 终版职权细节尚待作者补定">
+          <a class="hd-record__link" href="archives/ex-14-4-yangsuihan.html">
+            <span class="hd-record__code mono">EX-14-4<span class="hd-record__alert" title="S 级悬赏与危险等级 · 终版职权细节尚待作者补定"><span aria-hidden="true">!</span><span class="visually-hidden">异常警示</span></span></span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">贪噬霜葬苍白寂静之主 · 杨岁寒</span>
+              <span class="hd-record__summary">原 GOC 专员“寒霭”，后入探秘者。早期档案记七项能力，终版只给真我谱系与八项职权名，未附技能详情。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已修订">已修订</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="人物档案" data-status="已归档" data-search="goc-377-6 炼狱之主 前代号“监牢之主”。联盟 s 级专员,六项职权:大地、战争、监牢、熔岩、崩坏、重力。 人物档案 已归档 s 级权限">
+          <a class="hd-record__link" href="archives/goc-377-6-lianyuzhizhu.html">
+            <span class="hd-record__code mono">GOC-377-6</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">炼狱之主</span>
+              <span class="hd-record__summary">前代号“监牢之主”。联盟 S 级专员，六项职权：大地、战争、监牢、熔岩、崩坏、重力。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="人物档案" data-status="已归档" data-search="goc-5193-4 残阳律者 别称“审判双子”“苦行僧”。四职权围绕审判、火焰、秩序与太阳展开,善恶之火贯穿整套能力。 人物档案 已归档 s 级权限 / s 级保密">
+          <a class="hd-record__link" href="archives/goc-5193-4-canyangluzhe.html">
+            <span class="hd-record__code mono">GOC-5193-4</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">残阳律者</span>
+              <span class="hd-record__summary">别称“审判双子”“苦行僧”。四职权围绕审判、火焰、秩序与太阳展开，善恶之火贯穿整套能力。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="人物档案" data-status="已归档" data-search="hog-2-4 乱序 别称“混乱之源”“熵”。原联盟 d 级实验人员,实验中失控后加入神之手。 人物档案 已归档 s 级悬赏 / s 级危险 悬赏等级 s 级 · 危险等级 s 级">
+          <a class="hd-record__link" href="archives/hog-2-4-luanxu.html">
+            <span class="hd-record__code mono">HOG-2-4<span class="hd-record__alert" title="悬赏等级 S 级 · 危险等级 S 级"><span aria-hidden="true">!</span><span class="visually-hidden">异常警示</span></span></span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">乱序</span>
+              <span class="hd-record__summary">别称“混乱之源”“熵”。原联盟 D 级实验人员，实验中失控后加入神之手。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="人物档案" data-status="已归档" data-search="spn-d-01 幻影之心 · 主角团最终名单 以用户 #189、#191 的八人名单为准。只确认称号与姓名,不把助手补全的职权、性格和数值当作正设。 人物档案 已归档">
+          <a class="hd-record__link" href="archives/spn-d-01-phantom-heart.html">
+            <span class="hd-record__code mono">SPN-D-01</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">幻影之心 · 主角团最终名单</span>
+              <span class="hd-record__summary">以用户 #189、#191 的八人名单为准。只确认称号与姓名，不把助手补全的职权、性格和数值当作正设。</span>
+            </span>
+            <span class="hd-record__category">人物档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="站务档案" data-status="已归档" data-search="spn-adm-001 写入验证记录 由 /admin 表单创建的验收条目。用于确认保存会提交到 git 仓库,并触发静态站点自动重建。 站务档案 已归档 公开">
+          <a class="hd-record__link" href="archives/spn-adm-001.html">
+            <span class="hd-record__code mono">SPN-ADM-001</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">写入验证记录</span>
+              <span class="hd-record__summary">由 /admin 表单创建的验收条目。用于确认保存会提交到 Git 仓库，并触发静态站点自动重建。</span>
+            </span>
+            <span class="hd-record__category">站务档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="规则档案" data-status="已归档" data-search="spn-r-01 世界观总纲 · 九阶、真我与编号 九阶生命、真我与职权、编号格式,以及保密条例下的随机化与继承。只把作者明确说出的内容写成规则。 规则档案 已归档">
+          <a class="hd-record__link" href="archives/spn-rule-01-world.html">
+            <span class="hd-record__code mono">SPN-R-01</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">世界观总纲 · 九阶、真我与编号</span>
+              <span class="hd-record__summary">九阶生命、真我与职权、编号格式，以及保密条例下的随机化与继承。只把作者明确说出的内容写成规则。</span>
+            </span>
+            <span class="hd-record__category">规则档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="规则档案" data-status="已归档" data-search="spn-r-02 神谱、神位与上古律法 现有十神、初代十神、锁死的神位、永恒的八项神权,以及远古神禁止复活彻底死者的律法。未知神名不补写。 规则档案 已归档">
+          <a class="hd-record__link" href="archives/spn-rule-02-pantheon.html">
+            <span class="hd-record__code mono">SPN-R-02</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">神谱、神位与上古律法</span>
+              <span class="hd-record__summary">现有十神、初代十神、锁死的神位、永恒的八项神权，以及远古神禁止复活彻底死者的律法。未知神名不补写。</span>
+            </span>
+            <span class="hd-record__category">规则档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="组织档案" data-status="设计稿" data-search="spn-o-01 九大超自然组织设定稿 一次初稿、按“真我”体系重构版,以及缄默回廊单独特修稿。三稿并置保存,明确标注为组织设计稿而非逐条确认的定稿。 组织档案 设计稿">
+          <a class="hd-record__link" href="archives/spn-o-01-nine-orgs.html">
+            <span class="hd-record__code mono">SPN-O-01</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">九大超自然组织设定稿</span>
+              <span class="hd-record__summary">一次初稿、按“真我”体系重构版，以及缄默回廊单独特修稿。三稿并置保存，明确标注为组织设计稿而非逐条确认的定稿。</span>
+            </span>
+            <span class="hd-record__category">组织档案</span>
+            <span class="status" data-status="设计稿">设计稿</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="器物档案" data-status="已归档" data-search="sa-1 镌刻 一把可在任意维度、地点与时间刻下锚点的晶蓝色长刀。它是对现实的直接改写,也能投出供 goc 站点使用的投影。 器物档案 已归档 s 级危险 / s 级保密 危险等级 s 级 · 保密等级 s 级">
+          <a class="hd-record__link" href="archives/sa-1-juanke.html">
+            <span class="hd-record__code mono">SA-1<span class="hd-record__alert" title="危险等级 S 级 · 保密等级 S 级"><span aria-hidden="true">!</span><span class="visually-hidden">异常警示</span></span></span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">镌刻</span>
+              <span class="hd-record__summary">一把可在任意维度、地点与时间刻下锚点的晶蓝色长刀。它是对现实的直接改写，也能投出供 GOC 站点使用的投影。</span>
+            </span>
+            <span class="hd-record__category">器物档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="序列档案" data-status="已归档" data-search="gt-793 拳击手(boxer) 驻守 au-site-19-中西部荒漠异常活动区。另录链接早期稿的牺牲记录与 gt 序列的命名、编号规则。 序列档案 已归档">
+          <a class="hd-record__link" href="archives/gt-793-boxer.html">
+            <span class="hd-record__code mono">GT-793</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">拳击手（Boxer）</span>
+              <span class="hd-record__summary">驻守 AU-Site-19-中西部荒漠异常活动区。另录链接早期稿的牺牲记录与 GT 序列的命名、编号规则。</span>
+            </span>
+            <span class="hd-record__category">序列档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="hd-record" data-category="序列档案" data-status="已归档" data-search="re-0 遗迹名录 relic 遗迹序列的编录总表:re-1 至 re-37 的英文代号与中文名。原名录未附遗迹功能说明,本页不补写。 序列档案 已归档">
+          <a class="hd-record__link" href="archives/re-0-relic-index.html">
+            <span class="hd-record__code mono">RE-0</span>
+            <span class="hd-record__main">
+              <span class="hd-record__title">遗迹名录</span>
+              <span class="hd-record__summary">Relic 遗迹序列的编录总表：RE-1 至 RE-37 的英文代号与中文名。原名录未附遗迹功能说明，本页不补写。</span>
+            </span>
+            <span class="hd-record__category">序列档案</span>
+            <span class="status" data-status="已归档">已归档</span>
+            <span class="hd-record__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ol>
+        <div class="hd-empty" id="hd-empty" role="status" hidden>
+          <p class="hd-empty__code mono" id="hd-empty-code">ARCHIVE EMPTY // 00</p>
+          <p class="hd-empty__text" id="hd-empty-default">暂无档案，请通过 <a href="admin/index.html">/admin</a> 新建。</p>
+          <p class="hd-empty__text" id="hd-empty-filter" hidden>没有符合当前筛选条件的档案。请调整关键词，或重置条件。</p>
+        </div>
       </div>
-      <div class="figure-cell">
-        <dt>收录分类</dt>
-        <dd class="mono">07</dd>
+    </section>
+
+    <section class="hd-notice" aria-labelledby="hd-notice-title">
+      <div class="wrap hd-notice__inner">
+        <div class="hd-notice__mark mono" aria-hidden="true">!</div>
+        <div class="hd-notice__copy">
+          <p class="hd-kicker mono"><span class="hd-kicker__no">03</span><span aria-hidden="true">/</span> 公告与说明 <span class="hd-kicker__en">NOTICE</span></p>
+          <h2 class="hd-notice__title" id="hd-notice-title">个人记录，仅限自用。</h2>
+          <p>本站为个人记录自用，访客只读；管理入口仅 <a class="hd-notice__admin" href="admin/index.html">/admin</a>。站内条目均为个人虚构设定，与任何现实机构、事件或人物无关。</p>
+        </div>
       </div>
-      <div class="figure-cell">
-        <dt>访客登录</dt>
-        <dd class="mono">00</dd>
-      </div>
-    </dl>
-    <p class="figures-note">没有访客账户，没有登录环节。直接打开，完整阅读。</p>
-  </section>
+    </section>
   </main>
-  
-  <footer class="site-footer">
-    <div class="wrap footer-grid">
-      <div class="footer-intro">
-        <a class="footer-brand" href="index.html">
-          <span class="footer-wordmark">SPN</span>
-          <span>档案终端</span>
+
+  <footer class="hd-footer">
+    <div class="wrap hd-footer__main">
+      <div class="hd-footer__brand">
+        <a class="hd-footer__logo" href="index.html" aria-label="SPN 档案终端 首页">
+          <span class="hd-footer__wordmark">SPN</span>
+          <span class="hd-footer__name">档案终端</span>
         </a>
         <p>收存不该被遗忘的记录。</p>
       </div>
-      <div class="footer-col">
-        <p class="footer-label">站点</p>
-        <a href="archives/index.html">档案索引</a>
-        <a href="about.html">阅览说明</a>
-        <a href="admin/index.html">维护入口</a>
+      <div class="hd-footer__col">
+        <p class="hd-footer__label mono">SITEMAP / 导航</p>
+        <a href="archives/index.html">档案列表</a>
+        <a href="about.html">关于 / 说明</a>
       </div>
-      <div class="footer-col">
-        <p class="footer-label">阅览</p>
+      <div class="hd-footer__col">
+        <p class="hd-footer__label mono">ARCHIVE / 说明</p>
         <p>个人虚构档案库</p>
-        <p>公开阅览 · 无需账户</p>
+        <p>公开阅览 · 访客只读</p>
       </div>
     </div>
-    <div class="wrap footer-base">
-      <span>© 2026 SPN 档案终端</span>
-      <span class="mono">STATIC / NO TRACKING / NO LOGIN</span>
+    <div class="wrap hd-footer__base">
+      <p>© 2026 SPN 档案终端。本站为个人虚构设定记录，非现实机构官方档案。</p>
+      <p class="hd-footer__admin"><a href="admin/index.html">管理入口 <span class="mono">/admin</span></a></p>
     </div>
   </footer>
-  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
 </body>
 </html>
